@@ -269,19 +269,46 @@ previous owners' personal and business files.
 | Geometry | 480 cylinders × 4 heads × 32 sectors × 256 bytes, 8K per track, 15,360K |
 | Sector ID | cylinder low, cylinder high (bit 0), head, sector |
 | Spare | every track also answers to sector number 32: the formatter's defect slip (both factory defects, C342 H0 and C345 H0, sit on tracks that read 32 good sectors) |
-| A: | 2 reserved tracks (C0 H0: boot sector, CCP/BDOS, MSIOS; C0 H1: empty), directory C0 H2–C1 H1, 1024 entries, 4K blocks, data from C1 H2; 452 entries used, 3,344K allocated |
+| A: | 2 reserved tracks (C0 H0: boot sector, CCP/BDOS, MSIOS; C0 H1: empty), directory C0 H2–C1 H1, 1024 entries, 4K blocks with extent mask 0 (a directory entry maps 16K and uses 4 of its 8 block numbers), data from C1 H2; 492 entries read, 48 of them a second copy of another entry (misread directory sectors, below), 3,432K allocated |
 | B: | directory from C240 H2 (track 962), 1024 entries, 4K blocks; 238 entries used, 1,592K allocated, highest block at cylinder 291 |
-| Leftovers | directory-shaped single tracks at C421 H2 and C456 H3 whose block numbers point past the disk: remains of an earlier partitioning, in B:'s free space |
+| Strays | sectors with directory content at 18 places in cylinders 411 to 456, B:'s unused space, all under heads 2 and 3 (`hdlayout.py` takes the track at C456 H3 for a leftover of an earlier partitioning, which it is not). They are A:'s directory sectors: 15 equal a sector found in the directory on cylinder 0 under the same head, at another sector number; 3 hold entries that run's directory lacks (the complete MSVER.ASM came from one). All 18 are in the afternoon run only: in the evening run 15 of these places were unreadable and 3 read as the formatter's fill. So they are most likely not what the disk holds at those addresses but reads taken with the heads on cylinder 0; how that came about is not known |
 
-**Result:** with `hdextract.py`, **377 files on A: and 211 on B:, none
-with a bad sector in it.** What could not be read is A:'s directory
-damage — about 14 directory sectors whose ID fields answer to no one-bit or
-one-byte variant, so whatever entries they held (files deleted or not) are
-not in the listing — and scattered single sectors, none of them inside a
-file. The first
-`F` pass also showed that the controller matches a "sector 32" on every
-track; HDIMAGE and `hdfix.py` now refuse such hits (see the HDIMAGE
-README).
+**Result** (figures of 2026-12-07: the evening run's readable sectors
+merged into the afternoon image with `hdmerge.py`, and the tools with the
+extent mask corrected): 177 sectors are unreadable in both runs, 8 of them
+in A:'s directory, 11 in allocated blocks, 158 in free space.
+`hdextract.py` finds **390 files on A: and 211 on B:**. Six of them
+contain an unreadable sector (eight sectors in all), and four on A: lack a
+directory entry (one on B: has a gap in its extent numbers and is flagged
+the same way), lost with the directory sectors that could not be read:
+whatever entries those held (files deleted or not) are not in the listing.
+The figures given here before (377 files on A:, none with a bad sector in
+it) are superseded: they were taken with the extent mask assumed 1, and
+from an image state that was not kept. The first `F` pass also showed that
+the controller matches a "sector 32" on every track; HDIMAGE and
+`hdfix.py` now refuse such hits (see the HDIMAGE README).
+
+**The two runs do not always agree.** 32 sectors read without error in
+both runs but with different contents: 17 in A:'s directory and 15 in
+file data. In 14 of the 15, and in several of the directory sectors, one
+run returned the contents of another sector of the same track (the same
+256 bytes sit under that other sector's address): a wrong sector
+answered, most likely because of a damaged ID field. Such a read counts as
+good, so neither HDIMAGE nor the merge notices it; only comparing the
+runs does, and a sector misread the same way both times would not show at
+all. That is also where the second copies in A:'s directory come from.
+Settling these sector by sector (taking the version that is not a copy of
+a neighbour) is still to do; until then a file from the image can hold a
+wrong sector without any mark.
+
+**In the simulator (2026-12-07):** the image boots there as it does on
+the machine. MCPMON's `L` reads the boot sector, XCOMP's loader switches
+the ROM out and loads the system, and the BIOS signs on; CP/M then runs
+from both logical drives, writing included (kept in memory, the image
+file is only read). The simulator needed the ROM switch on port 09h and
+the BIOS's sector write and seek verify in the controller model;
+[../rom/mcpmon/test_msios.py](../rom/mcpmon/test_msios.py) tests them
+with the published loader and BIOS on a synthetic disk.
 
 **The drive's health:** the directory tracks got worse over the day (14
 bad cold in the morning, 25 warm, 24 cold again in the evening), so they
@@ -481,6 +508,9 @@ Next:
 - Done (2026-12-06): the XCOMP's write-gate blips and its lost last bit,
   one dead regulator capacitor ([../xcomp/](../xcomp/README.md)). Left:
   both boards' rails on the scope with the new capacitors.
+- The image: compare the two runs sector by sector and settle the 32
+  sectors where they disagree (above); look for wrong-sector reads that
+  both runs share (a sector equal to another one of its track).
 - A raw read of the MiniScribe for the damaged directory sectors, with the
   emulator's next board revision in host mode (no XCOMP). Alternative:
   David Gesswein's MFM reader/emulator (<https://pdp8online.com/mfm/>).

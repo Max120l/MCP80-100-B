@@ -38,9 +38,14 @@
       every sector through the original controller with retries, sends the
       image by XMODEM-1K on port B to Tera Term; no PC-side script needed).
       Simulator-tested against a timed controller + drive model
-- [x] Full HDIMAGE runs (2026-10-12): the whole drive read twice, `F` over
-      the bad list, merged. 377 files on A: and 211 on B:, all complete; the
-      unreadable rest is A:'s damaged directory sectors and free space
+- [x] Full HDIMAGE runs (2026-10-12): the whole drive read twice. The two
+      runs merged leave 177 unreadable sectors (8 in A:'s directory, 11 in
+      allocated blocks, the rest free space); 390 files on A: and 211 on
+      B:, six with an unreadable sector in them (figures of 2026-12-07,
+      disk/README.md)
+- [ ] The image: settle the 32 sectors that read "good" in both runs but
+      differently (a wrong sector answered in one of them), and look for
+      wrong-sector reads the two runs share
 - [ ] Optional: the drive on a bench supply with a scope on INDEX and
       +12 V while reading, to pin down the READY dropouts (LED 0111). Not
       through the XCOMP before its supply rails have been checked on the
@@ -82,10 +87,18 @@
 - [ ] Stage 3: CP/M 2.2 with a BIOS that uses disk images on the PC over the
       second serial port; later the original BIOS / drives
 - [x] Extract the files: `tools/hdimage/hdextract.py` (cpmtools can't
-      describe the two logical drives' layout directly)
+      describe the two logical drives' layout directly). Corrected
+      2026-12-07: the disk's extent mask is 0, not the usual 1, and a
+      directory entry that was read twice is used once
 - [x] The extracted system files (MS*, MCPBOOT/MCPBIOS, DFORMAT, FORMAT,
       the DOCs) into this repository: disk/original-system/. (CRCKLIST.CRC
-      only lists data files, none of these)
+      only lists data files, none of these). MSVER.ASM completed
+      2026-12-07 from the copy on A:; it assembles to the MSVER.HEX on the
+      disk
+- [x] The vendor's hard disk boot in the simulator: MCPMON `L`, XCOMP's
+      MSBOOT and MSIOS1 (ROM switch on port 09h, the BIOS's sector write
+      and seek verify in the controller model; rom/mcpmon/test_msios.py).
+      The hard disk image boots and runs there (2026-12-07)
 - [x] Floppy controller: FD1793 registers echo, commands accepted
 - [x] 8" drive: selects (no select port needed), steps, finds track 0 after
       cleaning the ribbon connector

@@ -612,3 +612,33 @@ day-by-day notes are in the emulator project; the controller's side is in
   with its wrong turns, open questions, and the data board's netlist and
   KiCad schematic. It supersedes disk/xcomp_troubleshooting.md, which
   stays as the state of 16 October.
+- The hard disk image looked at again. The disk's extent mask is 0 (4K
+  blocks, one 16K extent per directory entry: the DPB in MSIOS1.ASM);
+  hdextract.py and hdlayout.py had assumed 1, which gave false "entry
+  missing" notes and left stale bytes after the end of four published
+  sources. Both fixed, the four files cut to their true length. A
+  directory entry read twice (a directory sector that came back as a copy
+  of its neighbour) is now used once.
+- MSVER.ASM is complete. The copy on B: has two unreadable sectors; the
+  copy on A: had lost its directory entry, but a stray copy of that
+  directory sector sits elsewhere in the image and the blocks it names
+  hold the whole file. Assembled with the disk's own MAC (under an 8080
+  emulator with a small BDOS) it gives the MSVER.HEX on the disk, byte
+  for byte.
+- The vendor's boot runs in the simulator: MCPMON `L`, MSBOOT, MSIOS1,
+  sign-on. It took the ROM switch on port 09h (MSBOOT's first
+  instruction; the 62K BIOS lies over the ROM), and in the controller
+  model the BIOS's sector write, its seek verify, and a seek on every
+  SEEK command. New test_msios.py, 18 checks, on a synthetic disk. The
+  real image boots there too: STAT, the BASIC interpreter, compiled
+  BASIC, dBASE II and CalcStar all start, from both logical drives.
+- Updating the figures in disk/README.md: the image file kept on the PC
+  is the afternoon run of 12 October alone (202 bad sectors), the evening
+  run is a second file, and no merged file was kept. Merged now: 177
+  unreadable sectors, six more directory sectors of A:, 390 files on A:
+  instead of 377. It also showed 32 sectors that read
+  "good" in both runs with different contents: in most, one run returned
+  another sector of the same track. A read like that carries no mark.
+  To be settled sector by sector. The stray directory sectors in
+  cylinders 411 to 456 are of that kind too: each is a directory sector
+  of cylinder 0 under the same head, and the evening run has none.
