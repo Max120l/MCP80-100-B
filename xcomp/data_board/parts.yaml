@@ -1,0 +1,238 @@
+# Pin tables for every part type on the XCOMP XS data board (001785-1).
+# Used by check_netlist.py (pin numbers, pin directions) and gen_kicad.py
+# (which KiCad symbol to place).
+#
+# pins: number -> [name, direction]
+#   in    input
+#   out   totem-pole output
+#   oc    open-collector output
+#   tri   three-state output
+#   pwr   supply pin (+5 V)        gnd   ground pin
+#   nc    no internal connection   pas   passive (resistor, capacitor)
+#   cin   connector pin whose signal comes INTO this board (a source)
+#   cout  connector pin this board drives (a load)
+#
+# Pin names follow the TI data books. The stock KiCad symbol named in `kicad`
+# uses its own names; gen_kicad.py checks that numbers and directions agree.
+# Three tables were written from memory of the data sheets and have NOT been
+# checked against a data sheet or the board: 74S64, 74S201, TMS2147H (see the
+# `unverified` notes). Directions matter to the checker; names do not.
+
+"7805":
+  package: TO-220
+  desc: +5 V regulator
+  kicad: Regulator_Linear:LM7805_TO220
+  pins: {1: [IN, in], 2: [GND, gnd], 3: [OUT, pwr]}
+
+74LS00:
+  package: DIP-14
+  desc: quad 2-input NAND
+  kicad: 74xx:74LS00
+  pins: {1: [1A, in], 2: [1B, in], 3: [1Y, out], 4: [2A, in], 5: [2B, in], 6: [2Y, out], 7: [GND, gnd],
+         8: [3Y, out], 9: [3A, in], 10: [3B, in], 11: [4Y, out], 12: [4A, in], 13: [4B, in], 14: [VCC, pwr]}
+
+74LS132:
+  package: DIP-14
+  desc: quad 2-input NAND, Schmitt-trigger inputs
+  kicad: 74xx:74LS132
+  pins: {1: [1A, in], 2: [1B, in], 3: [1Y, out], 4: [2A, in], 5: [2B, in], 6: [2Y, out], 7: [GND, gnd],
+         8: [3Y, out], 9: [3A, in], 10: [3B, in], 11: [4Y, out], 12: [4A, in], 13: [4B, in], 14: [VCC, pwr]}
+
+"7438":
+  package: DIP-14
+  desc: quad 2-input NAND buffer, open collector
+  kicad: 74xx:74LS38
+  pins: {1: [1A, in], 2: [1B, in], 3: [1Y, oc], 4: [2A, in], 5: [2B, in], 6: [2Y, oc], 7: [GND, gnd],
+         8: [3Y, oc], 9: [3A, in], 10: [3B, in], 11: [4Y, oc], 12: [4A, in], 13: [4B, in], 14: [VCC, pwr]}
+
+74LS32:
+  package: DIP-14
+  desc: quad 2-input OR
+  kicad: 74xx:74LS32
+  pins: {1: [1A, in], 2: [1B, in], 3: [1Y, out], 4: [2A, in], 5: [2B, in], 6: [2Y, out], 7: [GND, gnd],
+         8: [3Y, out], 9: [3A, in], 10: [3B, in], 11: [4Y, out], 12: [4A, in], 13: [4B, in], 14: [VCC, pwr]}
+
+74LS86:
+  package: DIP-14
+  desc: quad 2-input XOR
+  kicad: 74xx:74LS86
+  pins: {1: [1A, in], 2: [1B, in], 3: [1Y, out], 4: [2A, in], 5: [2B, in], 6: [2Y, out], 7: [GND, gnd],
+         8: [3Y, out], 9: [3A, in], 10: [3B, in], 11: [4Y, out], 12: [4A, in], 13: [4B, in], 14: [VCC, pwr]}
+
+74LS02:
+  package: DIP-14
+  desc: quad 2-input NOR
+  kicad: 74xx:74LS02
+  pins: {1: [1Y, out], 2: [1A, in], 3: [1B, in], 4: [2Y, out], 5: [2A, in], 6: [2B, in], 7: [GND, gnd],
+         8: [3A, in], 9: [3B, in], 10: [3Y, out], 11: [4A, in], 12: [4B, in], 13: [4Y, out], 14: [VCC, pwr]}
+
+74LS04:
+  package: DIP-14
+  desc: hex inverter
+  kicad: 74xx:74LS04
+  pins: {1: [1A, in], 2: [1Y, out], 3: [2A, in], 4: [2Y, out], 5: [3A, in], 6: [3Y, out], 7: [GND, gnd],
+         8: [4Y, out], 9: [4A, in], 10: [5Y, out], 11: [5A, in], 12: [6Y, out], 13: [6A, in], 14: [VCC, pwr]}
+
+74LS10:
+  package: DIP-14
+  desc: triple 3-input NAND
+  kicad: 74xx:74LS10
+  pins: {1: [1A, in], 2: [1B, in], 13: [1C, in], 12: [1Y, out], 3: [2A, in], 4: [2B, in], 5: [2C, in], 6: [2Y, out],
+         7: [GND, gnd], 9: [3A, in], 10: [3B, in], 11: [3C, in], 8: [3Y, out], 14: [VCC, pwr]}
+
+74S11:
+  package: DIP-14
+  desc: triple 3-input AND
+  kicad: 74xx:74LS11
+  pins: {1: [1A, in], 2: [1B, in], 13: [1C, in], 12: [1Y, out], 3: [2A, in], 4: [2B, in], 5: [2C, in], 6: [2Y, out],
+         7: [GND, gnd], 9: [3A, in], 10: [3B, in], 11: [3C, in], 8: [3Y, out], 14: [VCC, pwr]}
+
+74LS20:
+  package: DIP-14
+  desc: dual 4-input NAND
+  kicad: 74xx:74LS20
+  pins: {1: [1A, in], 2: [1B, in], 3: [NC, nc], 4: [1C, in], 5: [1D, in], 6: [1Y, out], 7: [GND, gnd],
+         8: [2Y, out], 9: [2A, in], 10: [2B, in], 11: [NC, nc], 12: [2C, in], 13: [2D, in], 14: [VCC, pwr]}
+
+74LS51:
+  package: DIP-14
+  desc: "dual AND-OR-INVERT: 1Y = not(1A.1B.1C + 1D.1E.1F), 2Y = not(2A.2B + 2C.2D)"
+  kicad: 74xx:74LS51
+  pins: {1: [1A, in], 12: [1B, in], 13: [1C, in], 9: [1D, in], 10: [1E, in], 11: [1F, in], 8: [1Y, out],
+         2: [2A, in], 3: [2B, in], 4: [2C, in], 5: [2D, in], 6: [2Y, out], 7: [GND, gnd], 14: [VCC, pwr]}
+
+74S64:
+  package: DIP-14
+  desc: "4-2-3-2 AND-OR-INVERT: Y = not(A.B.C.D + E.F + G.H.I + J.K)"
+  kicad: xcomp:74S64
+  unverified: "pin-to-letter assignment written from memory of the TI data book, not checked against a data sheet"
+  pins: {1: [A, in], 11: [B, in], 12: [C, in], 13: [D, in], 2: [E, in], 3: [F, in], 4: [G, in], 5: [H, in], 6: [I, in],
+         9: [J, in], 10: [K, in], 8: [Y, out], 7: [GND, gnd], 14: [VCC, pwr]}
+
+74LS74:
+  package: DIP-14
+  desc: dual D flip-flop, positive edge, preset and clear
+  kicad: 74xx:74LS74
+  pins: {1: [1CLR/, in], 2: [1D, in], 3: [1CLK, in], 4: [1PRE/, in], 5: [1Q, out], 6: [1Q/, out], 7: [GND, gnd],
+         8: [2Q/, out], 9: [2Q, out], 10: [2PRE/, in], 11: [2CLK, in], 12: [2D, in], 13: [2CLR/, in], 14: [VCC, pwr]}
+
+74LS109:
+  package: DIP-16
+  desc: dual J-K/ flip-flop, positive edge, preset and clear
+  kicad: 74xx:74LS109
+  pins: {1: [1CLR/, in], 2: [1J, in], 3: [1K/, in], 4: [1CLK, in], 5: [1PRE/, in], 6: [1Q, out], 7: [1Q/, out], 8: [GND, gnd],
+         9: [2Q/, out], 10: [2Q, out], 11: [2PRE/, in], 12: [2CLK, in], 13: [2K/, in], 14: [2J, in], 15: [2CLR/, in], 16: [VCC, pwr]}
+
+74LS161:
+  package: DIP-16
+  desc: synchronous 4-bit binary counter, asynchronous clear
+  kicad: 74xx:74LS161
+  pins: {1: [CLR/, in], 2: [CLK, in], 3: [A, in], 4: [B, in], 5: [C, in], 6: [D, in], 7: [ENP, in], 8: [GND, gnd],
+         9: [LOAD/, in], 10: [ENT, in], 11: [QD, out], 12: [QC, out], 13: [QB, out], 14: [QA, out], 15: [RCO, out], 16: [VCC, pwr]}
+
+74LS175:
+  package: DIP-16
+  desc: quad D flip-flop, common clock and clear
+  kicad: 74xx:74LS175
+  pins: {1: [CLR/, in], 2: [1Q, out], 3: [1Q/, out], 4: [1D, in], 5: [2D, in], 6: [2Q/, out], 7: [2Q, out], 8: [GND, gnd],
+         9: [CLK, in], 10: [3Q, out], 11: [3Q/, out], 12: [3D, in], 13: [4D, in], 14: [4Q/, out], 15: [4Q, out], 16: [VCC, pwr]}
+
+74LS155:
+  package: DIP-16
+  desc: dual 2-to-4 decoder (section 1 inverting data input 1C, section 2 non-inverting 2C/)
+  kicad: 74xx:74LS155
+  pins: {1: [1C, in], 2: [1G/, in], 3: [B, in], 4: [1Y3/, out], 5: [1Y2/, out], 6: [1Y1/, out], 7: [1Y0/, out], 8: [GND, gnd],
+         9: [2Y0/, out], 10: [2Y1/, out], 11: [2Y2/, out], 12: [2Y3/, out], 13: [A, in], 14: [2G/, in], 15: [2C/, in], 16: [VCC, pwr]}
+
+74LS138:
+  package: DIP-16
+  desc: 3-to-8 decoder
+  kicad: 74xx:74LS138
+  pins: {1: [A, in], 2: [B, in], 3: [C, in], 4: [G2A/, in], 5: [G2B/, in], 6: [G1, in], 7: [Y7/, out], 8: [GND, gnd],
+         9: [Y6/, out], 10: [Y5/, out], 11: [Y4/, out], 12: [Y3/, out], 13: [Y2/, out], 14: [Y1/, out], 15: [Y0/, out], 16: [VCC, pwr]}
+
+74LS165:
+  package: DIP-16
+  desc: 8-bit parallel-in serial-out shift register
+  kicad: 74xx:74LS165
+  pins: {1: [SH/LD/, in], 2: [CLK, in], 3: [E, in], 4: [F, in], 5: [G, in], 6: [H, in], 7: [QH/, out], 8: [GND, gnd],
+         9: [QH, out], 10: [SER, in], 11: [A, in], 12: [B, in], 13: [C, in], 14: [D, in], 15: [CLKINH, in], 16: [VCC, pwr]}
+
+74LS164:
+  package: DIP-14
+  desc: 8-bit serial-in parallel-out shift register
+  kicad: 74xx:74HC164
+  pins: {1: [A, in], 2: [B, in], 3: [QA, out], 4: [QB, out], 5: [QC, out], 6: [QD, out], 7: [GND, gnd],
+         8: [CLK, in], 9: [CLR/, in], 10: [QE, out], 11: [QF, out], 12: [QG, out], 13: [QH, out], 14: [VCC, pwr]}
+
+74LS244:
+  package: DIP-20
+  desc: octal buffer, three-state, two 4-bit halves
+  kicad: 74xx:74LS244
+  pins: {1: [1G/, in], 2: [1A1, in], 3: [2Y4, tri], 4: [1A2, in], 5: [2Y3, tri], 6: [1A3, in], 7: [2Y2, tri], 8: [1A4, in],
+         9: [2Y1, tri], 10: [GND, gnd], 11: [2A1, in], 12: [1Y4, tri], 13: [2A2, in], 14: [1Y3, tri], 15: [2A3, in],
+         16: [1Y2, tri], 17: [2A4, in], 18: [1Y1, tri], 19: [2G/, in], 20: [VCC, pwr]}
+
+74LS373:
+  package: DIP-20
+  desc: octal transparent latch, three-state
+  kicad: 74xx:74LS373
+  pins: {1: [OC/, in], 2: [1Q, tri], 3: [1D, in], 4: [2D, in], 5: [2Q, tri], 6: [3Q, tri], 7: [3D, in], 8: [4D, in],
+         9: [4Q, tri], 10: [GND, gnd], 11: [C, in], 12: [5Q, tri], 13: [5D, in], 14: [6D, in], 15: [6Q, tri],
+         16: [7Q, tri], 17: [7D, in], 18: [8D, in], 19: [8Q, tri], 20: [VCC, pwr]}
+
+74S201:
+  package: DIP-16
+  desc: 256 x 1 static RAM, three-state inverted output
+  kicad: xcomp:74S201
+  unverified: "from memory: three chip selects on 3, 4, 5, output on 6, write enable on 12, data in on 13, eight address pins on the rest. Which address bit is on which pin was not checked."
+  pins: {1: [A0, in], 2: [A1, in], 3: [S1/, in], 4: [S2/, in], 5: [S3/, in], 6: [Q/, tri], 7: [A2, in], 8: [GND, gnd],
+         9: [A3, in], 10: [A4, in], 11: [A5, in], 12: [W/, in], 13: [D, in], 14: [A6, in], 15: [A7, in], 16: [VCC, pwr]}
+
+TMS2147H:
+  package: DIP-18
+  desc: 4096 x 1 static RAM (2147 pinout)
+  kicad: xcomp:TMS2147H
+  unverified: "2147 pinout from memory; address-bit order not checked"
+  pins: {1: [A0, in], 2: [A1, in], 3: [A2, in], 4: [A3, in], 5: [A4, in], 6: [A5, in], 7: [Q, tri], 8: [W/, in], 9: [GND, gnd],
+         10: [S/, in], 11: [D, in], 12: [A11, in], 13: [A10, in], 14: [A9, in], 15: [A8, in], 16: [A7, in], 17: [A6, in], 18: [VCC, pwr]}
+
+UNREAD14:
+  package: DIP-14
+  desc: 14-pin part whose marking has not been read (location H1, probably 74LS51)
+  kicad: xcomp:UNREAD14
+  pins: {1: ["?", pas], 2: ["?", pas], 3: ["?", pas], 4: ["?", pas], 5: ["?", pas], 6: ["?", pas], 7: [GND, gnd],
+         8: ["?", pas], 9: ["?", pas], 10: ["?", pas], 11: ["?", pas], 12: ["?", pas], 13: ["?", pas], 14: [VCC, pwr]}
+
+R:
+  package: axial
+  desc: resistor
+  kicad: Device:R
+  pins: {1: ["1", pas], 2: ["2", pas]}
+
+C:
+  package: axial
+  desc: capacitor
+  kicad: Device:C
+  pins: {1: ["1", pas], 2: ["2", pas]}
+
+# The 26-pin ribbon header to the interface board. Signal names as on the
+# vendor drawing; a trailing slash means active low.
+P2_HEADER:
+  package: 2x13 header
+  desc: ribbon to the STS interface board
+  kicad: Connector_Generic:Conn_02x13_Odd_Even
+  pins: {1: [SA0, cin], 2: [GND, gnd], 3: [SA1, cin], 4: [RESET, cin], 5: [READ/, cin], 6: [GND, gnd], 7: [WRT/, cin],
+         8: [GND, gnd], 9: [WFSCT/, cout], 10: [GND, gnd], 11: [CINT/, cin], 12: [GND, gnd], 13: [WG/, cout],
+         14: [GND, gnd], 15: [RG/, cout], 16: [GND, gnd], 17: [RDATA/, cin], 18: [GND, gnd], 19: [SECT/, cin],
+         20: [GND, gnd], 21: [DCLK, cin], 22: [GND, gnd], 23: [INDEX/, cin], 24: [GND, gnd], 25: [WDATA/, cout], 26: [GND, gnd]}
+
+# S-100 edge connector: only the fingers this board is known to use.
+P1_S100:
+  package: S-100 edge, 2x50
+  desc: S-100 bus (only the pins the vendor drawing shows in use)
+  kicad: xcomp:S100_DATA_BOARD
+  pins: {1: [+8V, pwr], 51: [+8V, pwr], 50: [GND, gnd], 100: [GND, gnd],
+         36: [DO0, cin], 35: [DO1, cin], 88: [DO2, cin], 89: [DO3, cin], 38: [DO4, cin], 39: [DO5, cin], 40: [DO6, cin], 90: [DO7, cin],
+         95: [DI0, cout], 94: [DI1, cout], 41: [DI2, cout], 42: [DI3, cout], 91: [DI4, cout], 92: [DI5, cout], 93: [DI6, cout], 43: [DI7, cout],
+         4: [VI0/, cout], 5: [VI1/, cout], 6: [VI2/, cout], 7: [VI3/, cout], 8: [VI4/, cout], 9: [VI5/, cout], 10: [VI6/, cout], 11: [VI7/, cout]}

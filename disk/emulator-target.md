@@ -2,8 +2,9 @@
 
 Notes for adding an ST-506/MFM target to the FPGA ESDI emulator (EBAZ4205
 boards), with the MCP 80/100 as its test bench. Written 2026-10-12; the
-status below is from 2026-10-16. The emulator itself (gateware, firmware,
-tools) lives in its own project, not published yet.
+status below is from 2026-10-16, with an update of 2026-12-07 after it.
+The emulator itself (gateware, firmware, tools) lives in its own project,
+not published yet.
 
 ## Status (2026-10-16): working
 
@@ -43,6 +44,37 @@ ground line). No board change.
 
 Still to do: host mode (the next board revision drives a real drive, no
 XCOMP) for the raw read of the MiniScribe's damaged sectors.
+
+## Update (2026-12-07)
+
+From 25 November to 7 December the emulator was the test instrument for
+the controller's two open faults
+([../xcomp/troubleshooting.md](../xcomp/troubleshooting.md)). What that
+added on the emulator's side:
+
+- **A read-only track store** (`readonly=1` in its configuration): writes
+  stay in memory and a power cycle restores the disk. On 28 November it
+  saved the test track from a 0.53 s write gate.
+- **A flux capture of every write**: each write-data edge with a 5 ns
+  timestamp, to a file on the card, on a path that doesn't go through the
+  track recorder.
+- **Both controller faults are gone** (a dead capacitor at the data
+  board's regulator, replaced 2026-12-06), so the two workarounds above,
+  the last-bit repair and the undoing of short bursts, no longer have
+  anything to do: no lost bit in 12,375 writes, no write gate in 248,000
+  reads.
+- **A recorder bug found and fixed.** With the controller repaired,
+  MSRDT2 still had 0.3 % hard read errors. The flux capture showed every
+  burst from the controller to be a good field: the recorder had stored
+  some of them wrong. In about one write in 43 the XCOMP's write clock
+  slides 55–60 ns late in the first bit cells of the sync field. The
+  recorder's phase tracker then sat in the last 5 ns of its 100 ns window,
+  where its correction was lost to a later assignment in the same clocked
+  block; one more step of drift put a transition in the next window, a
+  300 ns interval in the middle of the sync, which reads as a mark in the
+  wrong place. One line. After it: **31,935 MSRDT2 passes with every
+  counter at zero**, all 31,936 captured bursts clean, 758 of them with
+  the slide.
 
 The notes below are the original plan, kept as written.
 
@@ -122,6 +154,7 @@ the imager and test programs: [../tools/hdimage/](../tools/hdimage/README.md).
    the exact bit-level format, the sector-32 question, and the 44 sectors.
    *(Changed: the format came from capturing the controller's writes
    instead. The real drive waits for host mode, since the XCOMP's
-   write-gate blips rule out reading it through the controller.)*
+   write-gate blips ruled out reading it through the controller; they
+   were fixed on 2026-12-06.)*
 3. Emulator mode: play the image back in that format; run P, T, I against
    it; then boot the MCP from it. *(Done 2026-10-16.)*

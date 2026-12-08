@@ -1,0 +1,10 @@
+(sym_lib_table
+	(version 7)
+	(lib
+		(name "xcomp")
+		(type "KiCad")
+		(uri "${KIPRJMOD}/xcomp.kicad_sym")
+		(options "")
+		(descr "symbols the stock KiCad library lacks")
+	)
+)

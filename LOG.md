@@ -527,3 +527,88 @@ day-by-day notes are in the emulator project; the controller's side is in
   disk/README.md, the emulator's status, and the system's own sources from
   the disk (disk/original-system/). They name the maker: MCP Computer
   Products.
+
+## 2026-11-25
+
+- Back to the XCOMP after a month, to find its write-gate blips. On an
+  S-100 extender the controller can't be worked on: with the interface
+  board on it a plain boot wrote 62 sector-long bursts (to the emulator's
+  memory), with the data board on it the microcode read back scrambled.
+  All later scope work with the boards in their slots and clip leads.
+- BLIPTEST (a Z80 exerciser written for this) got a verify mode, and
+  "status good" turned out to hide a second symptom: 1.4 % of reads
+  return a complete, valid sector that isn't the one asked for.
+- One cold boot: 82 blips; after half an hour of running: 4.
+
+## 2026-11-27
+
+- The blip on the scope: the sequencer waits for the header mark, then
+  the register clock pulses twice 200 ns apart, and the second pulse loads
+  a word with the WRITE GATE bit.
+- The probes change the fault. A 10x probe on the register clock or on the
+  bit clock removes blips and wrong-sector reads almost completely; a lead
+  on the count enable makes them worse. Taken for a race with a margin of
+  a few nanoseconds.
+
+## 2026-11-28
+
+- The header mark and the separator clock are clean at a blip: the
+  interface board is not at fault. The vendor drawing has the read data on
+  the wrong pin of F2 (it is pin 5, not 4).
+- One gate lasted 0.53 s, 32 revolutions of writing on one track (in the
+  emulator's memory; its store was read-only). On a drive that is a track
+  gone.
+- A 24 pF capacitor from the bit clock to ground: 62,426 reads with one
+  blip and no wrong sector, against 7.8 % bad before.
+
+## 2026-11-30 to 2026-12-05
+
+- The data board has no published schematic (the vendor's drawing shows a
+  box), so it was traced: photos of both sides, then every pin with a
+  continuity meter, the results in a netlist with a checker that lists
+  what is still open and a KiCad schematic generated from it. On
+  5 December no pin was left: 163 nets.
+- Out of the wiring: the microcode word format (confirmed by the word
+  register), the ENABLE gate and its four terms, the mark detector, the
+  memory map of the control store (two banks of 128 words and the 256-byte
+  data buffer in one 4096 × 1 RAM), the check register.
+- 5 December: reflowing suspect joints changed nothing; 47 pF on the bit
+  clock ran 268,000 reads clean.
+
+## 2026-12-06
+
+- **The cause of the blips.** A digital scope triggered on WRITE GATE
+  showed the chain: a runt of about 8 ns on the register clock half-loads
+  the function register, the decoder shows the wrong function for 50 ns,
+  the ENABLE gate dips, the registers load twice. And on every signal a
+  1.36 MHz sine wave, whose trough sat on the runt in all 37 captures of
+  the common kind of blip.
+- The data board's 7805 output swung between 4.25 and 6.0 V at that
+  frequency. **Its input capacitor (15 µF axial electrolytic) was dead.**
+  Replaced: no blip, no wrong sector, with no capacitor on the bit clock
+  and no probe anywhere. Seven weeks had gone into the logic of a board
+  whose supply had never been looked at with a scope.
+- The interface board's regulator output capacitor measured 12 µF with
+  129 Ω in series: that board recapped as well.
+
+## 2026-12-07
+
+- BLIPTEST, 189,933 reads in one run without an event; 248,000 in all
+  since the repair. CP/M boots from the emulated disk without a gate.
+- MSRDT2: the lost last check bit is gone too (0 in 12,375 writes; it was
+  5–8 %). But 0.3 % of writes left a sector that failed to read.
+- A flux capture of every write (5 ns resolution) settled whose fault
+  that was: all 3929 bursts from the controller are good fields, the
+  failing ones included. The emulator's recorder stored them wrong after
+  a 55–60 ns slide of the controller's write clock early in the sync
+  field (one write in 43, harmless on a drive). One line in the
+  emulator's gateware.
+- With that corrected, **MSRDT2 ran 31,935 passes with every counter at
+  zero**: the first clean scoreboard on this controller. It now reads and
+  writes without a known fault. The MiniScribe stays on the shelf until
+  both boards' rails have been looked at on the scope.
+- Added to the repository: [xcomp/](xcomp/README.md), the controller on
+  its own. Both boards, ports, microcode and track format, the fault hunt
+  with its wrong turns, open questions, and the data board's netlist and
+  KiCad schematic. It supersedes disk/xcomp_troubleshooting.md, which
+  stays as the state of 16 October.

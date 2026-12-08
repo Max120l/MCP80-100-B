@@ -125,11 +125,15 @@ crashes ever appear, a faster EPROM is the first thing to try.
 Power per the manual: data board +8 V 700 mA; interface board +8 V 500 mA,
 −16 V 35 mA. Sockets cleaned and chips reseated before installing.
 
-The gray-mark timer G4 had drifted and was re-centred on 2026-10-16; the
-data board still has two faults, one of which (write-gate blips) damages a
-real drive's headers: **no real drive on this controller until it's
-fixed**. Annotated board photo and the whole story:
-[../disk/xcomp_troubleshooting.md](../disk/xcomp_troubleshooting.md).
+The gray-mark timer G4 had drifted and was re-centred on 2026-10-16. The
+data board's two faults (a lost last check bit, and write-gate blips during
+reads that damaged the MiniScribe's headers) both came from a dead input
+capacitor at its 7805, which oscillated at 1.36 MHz; replaced on
+2026-12-06, and the interface board recapped too (its regulator's output
+capacitor had 129 Ω of series resistance). **On a board like these, look
+at the 5 V rail with a scope before anything else.** Both boards in
+detail, the data board's traced schematic and the whole story:
+[../xcomp/](../xcomp/README.md).
 
 ## Baud-rate DIP switch
 

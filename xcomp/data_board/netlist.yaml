@@ -1,0 +1,1162 @@
+# XCOMP XS data board (001785-1): netlist as traced so far.
+# Source of truth for the schematic in kicad/ (gen_kicad.py) and for the
+# to-do list printed by check_netlist.py.
+#
+# Pin names: <location>-<pin>, e.g. F4-8; P2-21 is ribbon header pin 21,
+# P1-36 is S-100 finger 36. Discrete parts have no printed designators on
+# the board; the names used here (CX1, R1 ...) are ours: R1 to R8 as drawn on
+# images/data_board_resistors.jpg.
+#
+# Every pin of a net says how it is known:
+#   meter     continuity beeped on the unpowered board
+#   scope     seen on the oscilloscope (function or timing, not continuity)
+#   photo     track followed on the board photographs only, not beeped
+#   drawing   vendor drawing "S-100 Data Board" (PDF pages 1-2), not checked
+#             on the board
+#   inferred  follows from the part's standard pinout or from function
+# `ref` is the date of the measurement (2026-..) and, as "n26", the section
+# of the lab notebook it was first written down in.
+#
+# A net may carry:
+#   driver_unknown: true   no output pin found yet (the checker then does not
+#                          complain that the net has no driver)
+#   complete: true         the net was swept end to end; nothing else is on it
+#
+# Signal names ending in _N are active low (vendor drawing: trailing slash or
+# overbar).
+
+board:
+  name: XCOMP XS data board
+  marking: "XCOMP 001785-1, sticker 12776"
+  netlist_date: 2026-12-06
+
+chips:
+  A1: {type: "7805"}
+  A2: {type: 74LS00}
+  A3: {type: 74S64}
+  A4: {type: 74LS20}
+  A5: {type: 74LS74}
+  B1: {type: 74S201}
+  B2: {type: 74LS161}
+  B3: {type: 74LS10}
+  B4: {type: 74LS32}
+  B5: {type: 74LS51}
+  C1: {type: "7438"}
+  C2: {type: 74LS161}
+  C3: {type: TMS2147H}
+  C4: {type: 74LS04}
+  C5: {type: 74LS109}
+  D1: {type: 74LS373}
+  D2: {type: 74LS161}
+  D3: {type: 74LS109}
+  D4: {type: 74LS04}
+  D5: {type: 74S64}
+  E1: {type: 74LS244}
+  E2: {type: 74LS165}
+  E3: {type: 74LS175}
+  E4: {type: 74LS175}
+  E5: {type: 74LS155}
+  F1: {type: 74S64}
+  F2: {type: 74LS86}
+  F3: {type: 74LS02}
+  F4: {type: 74S11}
+  F5: {type: 74LS109}
+  G1: {type: 74LS244}
+  G2: {type: 74LS244}
+  G3: {type: 74LS132}
+  G4: {type: 74S64}
+  G5: {type: 74LS164}
+  H1: {type: 74LS51, note: "marking LS51N, read 2026-12-04 (before that it was the one unread chip); pins 11 and 12, spare inputs of its 3-input ANDs, float"}
+  H2: {type: 74LS164}
+  H3: {type: 74LS175}
+  H4: {type: 74LS138}
+  H5: {type: 74LS164}
+
+connectors:
+  P1: {type: P1_S100}
+  P2: {type: P2_HEADER}
+
+passives:
+  CX1: {type: C, value: "470 pF", note: "green axial, marked 471K, between D3 and D4"}
+  CX2: {type: C, value: "marked 100: 10 or 100 pF", note: "green axial at G3"}
+  R1: {type: R, value: "220 R (218 measured)", note: "at G3, tan, red red brown: between G3-3 and CX2 (the 'second resistor at G3' was G3's pink bypass capacitor, 2026-12-05)"}
+  R2: {type: R, value: "1 k", note: "tan, brown black red, at C1 (upper of two): pull-up on CINT/"}
+  R3: {type: R, value: "1 k", note: "tan, at C1 (lower of two): pull-up on C1-8 (CINT, open collector)"}
+  R4: {type: R, value: "1 k", note: "tan, between C3 and C4: pull-up on C5-1 and C5-15, the clears of both C5 flip-flops"}
+  R5: {type: R, value: "1 k", note: "tan, between C3/C4 and B3/B4: one of the two pull-ups on the tied-up net (500 ohm together, with R8)"}
+  R6: {type: R, value: "1 k", note: "tan, at A5 (upper): pull-up on C1-11 (open collector) = D of the DONE flip-flop"}
+  R7: {type: R, value: "1 k", note: "tan, at A5 (middle): pull-up on SECT/"}
+  R8: {type: R, value: "1 k", note: "tan, at A5 (lower): the other pull-up on the tied-up net"}
+
+# Supply pins of every chip are put on VCC / GND automatically with this
+# provenance; pins listed under the VCC and GND nets below are added to them.
+power:
+  VCC: {how: inferred, ref: "standard package supply pin, not beeped"}
+  GND: {how: inferred, ref: "standard package ground pin, not beeped"}
+
+nets:
+
+  # ------------------------------------------------------------- supplies
+  "+8V":
+    desc: "unregulated +8 V from the S-100 bus into the 7805. The regulator's input capacitor (15 uF 16 V axial electrolytic) was found dead on 2026-12-06 and the regulator was oscillating at 1.36 MHz: the cause of fault 3. Replaced by a 15 uF 35 V tantalum. The regulator's capacitors are not in this netlist (not traced)"
+    pins:
+      - {pin: P1-1,  how: inferred, ref: "S-100 standard"}
+      - {pin: P1-51, how: inferred, ref: "S-100 standard"}
+      - {pin: A1-1,  how: inferred, ref: "regulator input"}
+  VCC:
+    desc: "+5 V from the 7805"
+    pins:
+      - {pin: R2-2, how: meter, ref: "2026-12-05"}
+      - {pin: R3-2, how: meter, ref: "2026-12-05"}
+      - {pin: R4-2, how: meter, ref: "2026-12-05"}
+      - {pin: R5-2, how: meter, ref: "2026-12-02; R number 2026-12-05"}
+      - {pin: R6-2, how: meter, ref: "2026-12-05"}
+      - {pin: R7-2, how: meter, ref: "2026-12-05"}
+      - {pin: R8-2, how: meter, ref: "2026-12-02; R number 2026-12-05"}
+      - {pin: F5-15, how: meter, ref: "2026-12-02: clear/ of F5 flip-flop 2 strapped to +5 V; direct, no resistor (2026-12-05)"}
+  GND:
+    desc: "ground"
+    pins:
+      - {pin: P1-50,  how: inferred, ref: "S-100 standard"}
+      - {pin: P1-100, how: inferred, ref: "S-100 standard"}
+      - {pin: P2-2,  how: meter,   ref: "2026-12-05: every even P2 pin but 4 is ground (as the interface board drawing)"}
+      - {pin: P2-6,  how: meter,   ref: "2026-12-05"}
+      - {pin: P2-8,  how: meter,   ref: "2026-12-05"}
+      - {pin: P2-10, how: meter,   ref: "2026-12-05"}
+      - {pin: P2-12, how: meter,   ref: "2026-12-05"}
+      - {pin: P2-14, how: meter,   ref: "2026-12-05"}
+      - {pin: P2-16, how: meter,   ref: "2026-12-05"}
+      - {pin: P2-18, how: meter,   ref: "2026-12-05"}
+      - {pin: P2-20, how: meter,   ref: "2026-12-05"}
+      - {pin: P2-22, how: meter,   ref: "2026-12-05"}
+      - {pin: P2-24, how: meter,   ref: "2026-12-05"}
+      - {pin: P2-26, how: meter,   ref: "2026-12-05"}
+      - {pin: E1-1,  how: meter,   ref: "2026-12-05 rail pass; drawing sheet 1: both enables of E1 grounded"}
+      - {pin: E1-19, how: meter,   ref: "2026-12-05 rail pass; drawing sheet 1"}
+      - {pin: E5-15, how: meter,   ref: "2026-12-05 rail pass; drawing sheet 1: 2C/ grounded"}
+      - {pin: G1-8,  how: meter,   ref: "2026-12-05 rail pass; drawing sheet 2: status bit 7 input grounded"}
+      - {pin: CX1-2, how: photo,   ref: "2026-11-28 n26: wide track to D4-7"}
+      - {pin: CX2-2, how: inferred, ref: "2026-11-28 n26: written down as 'capacitor to ground'; the ground end was not beeped separately"}
+      - {pin: A3-9,  how: meter,   ref: "2026-12-03: input J of A3 grounded (its fourth term is unused)"}
+      - {pin: A3-10, how: meter,   ref: "2026-12-03: input K of A3 grounded"}
+      - {pin: D1-1,  how: meter,   ref: "2026-12-03: output enable of the address latch grounded"}
+      - {pin: B2-3,  how: meter,   ref: "2026-12-03: data inputs of the bit counter grounded (it loads 0)"}
+      - {pin: B2-4,  how: meter,   ref: "2026-12-03"}
+      - {pin: B2-5,  how: meter,   ref: "2026-12-03"}
+      - {pin: B2-6,  how: meter,   ref: "2026-12-03"}
+      - {pin: B1-4,  how: meter,   ref: "2026-12-03: select S2/ of the compare RAM grounded"}
+      - {pin: B1-5,  how: meter,   ref: "2026-12-03: select S3/ grounded"}
+      - {pin: G4-9,  how: meter,   ref: "2026-12-04: term J.K of G4 unused, both inputs grounded"}
+      - {pin: G4-10, how: meter,   ref: "2026-12-04"}
+      - {pin: F1-2,  how: meter,   ref: "2026-12-04: term E.F of F1 unused, both inputs grounded"}
+      - {pin: F1-3,  how: meter,   ref: "2026-12-04"}
+      - {pin: C5-2,  how: meter,   ref: "2026-12-04: J of C5 flip-flop 1 grounded"}
+      - {pin: C5-3,  how: meter,   ref: "2026-12-04: K/ of C5 flip-flop 1 grounded: each clock edge clears it"}
+      - {pin: E2-15, how: meter,   ref: "2026-12-05: clock inhibit of E2 grounded"}
+
+  # ------------------------------------------ S-100 side (vendor drawing)
+  DO0: {desc: "S-100 data out bit 0", pins: [{pin: P1-36, how: drawing, ref: "sheet 1"}, {pin: E1-11, how: drawing, ref: "sheet 1"}]}
+  DO1: {desc: "S-100 data out bit 1", pins: [{pin: P1-35, how: drawing, ref: "sheet 1"}, {pin: E1-13, how: drawing, ref: "sheet 1"}]}
+  DO2: {desc: "S-100 data out bit 2", pins: [{pin: P1-88, how: drawing, ref: "sheet 1"}, {pin: E1-15, how: drawing, ref: "sheet 1"}]}
+  DO3: {desc: "S-100 data out bit 3", pins: [{pin: P1-89, how: drawing, ref: "sheet 1"}, {pin: E1-17, how: drawing, ref: "sheet 1"}]}
+  DO4: {desc: "S-100 data out bit 4", pins: [{pin: P1-38, how: drawing, ref: "sheet 1"}, {pin: E1-2,  how: drawing, ref: "sheet 1"}]}
+  DO5: {desc: "S-100 data out bit 5", pins: [{pin: P1-39, how: drawing, ref: "sheet 1"}, {pin: E1-4,  how: drawing, ref: "sheet 1"}]}
+  DO6: {desc: "S-100 data out bit 6", pins: [{pin: P1-40, how: drawing, ref: "sheet 1"}, {pin: E1-6,  how: drawing, ref: "sheet 1"}]}
+  DO7: {desc: "S-100 data out bit 7", pins: [{pin: P1-90, how: drawing, ref: "sheet 1"}, {pin: E1-8,  how: drawing, ref: "sheet 1"}]}
+
+  DI0: {desc: "S-100 data in bit 0 (G2 = data port, G1 = controller status DONE)",          pins: [{pin: P1-95, how: drawing, ref: "sheet 2"}, {pin: G2-9,  how: drawing, ref: "sheet 2"}, {pin: G1-9,  how: drawing, ref: "sheet 2"}]}
+  DI1: {desc: "S-100 data in bit 1 (status BUSY)",          pins: [{pin: P1-94, how: drawing, ref: "sheet 2"}, {pin: G2-7,  how: drawing, ref: "sheet 2"}, {pin: G1-7,  how: drawing, ref: "sheet 2"}]}
+  DI2: {desc: "S-100 data in bit 2 (status COMPARE ERROR)", pins: [{pin: P1-41, how: drawing, ref: "sheet 2"}, {pin: G2-5,  how: drawing, ref: "sheet 2"}, {pin: G1-5,  how: drawing, ref: "sheet 2"}]}
+  DI3: {desc: "S-100 data in bit 3 (status CRC ERROR)",     pins: [{pin: P1-42, how: drawing, ref: "sheet 2"}, {pin: G2-3,  how: drawing, ref: "sheet 2"}, {pin: G1-3,  how: drawing, ref: "sheet 2"}]}
+  DI4: {desc: "S-100 data in bit 4 (status DELAYED INDEX)", pins: [{pin: P1-91, how: drawing, ref: "sheet 2"}, {pin: G2-18, how: drawing, ref: "sheet 2"}, {pin: G1-18, how: drawing, ref: "sheet 2"}]}
+  DI5: {desc: "S-100 data in bit 5 (status SECTOR)",        pins: [{pin: P1-92, how: drawing, ref: "sheet 2"}, {pin: G2-16, how: drawing, ref: "sheet 2"}, {pin: G1-16, how: drawing, ref: "sheet 2"}]}
+  DI6: {desc: "S-100 data in bit 6 (status SEEK END)",      pins: [{pin: P1-93, how: drawing, ref: "sheet 2"}, {pin: G2-14, how: drawing, ref: "sheet 2"}, {pin: G1-14, how: drawing, ref: "sheet 2"}]}
+  DI7: {desc: "S-100 data in bit 7 (status: reads 0)",      pins: [{pin: P1-43, how: drawing, ref: "sheet 2"}, {pin: G2-12, how: drawing, ref: "sheet 2"}, {pin: G1-12, how: drawing, ref: "sheet 2"}]}
+
+  # ---------------------------------------- port strobes (E5, 74LS155)
+  SA0:
+    desc: "address bit 0 from the interface board's port decode"
+    pins:
+      - {pin: P2-1,  how: drawing, ref: "sheet 1"}
+      - {pin: E5-13, how: drawing, ref: "sheet 1"}
+  SA1:
+    desc: "address bit 1"
+    pins:
+      - {pin: P2-3, how: drawing, ref: "sheet 1"}
+      - {pin: E5-3, how: drawing, ref: "sheet 1"}
+  READ_N:
+    desc: "read strobe for BASE+4..7, made on the interface board"
+    pins:
+      - {pin: P2-5, how: drawing, ref: "sheet 1"}
+      - {pin: E5-2, how: drawing, ref: "sheet 1"}
+  WRT_N:
+    desc: "write strobe for BASE+4..7, made on the interface board"
+    pins:
+      - {pin: P2-7,  how: drawing, ref: "sheet 1"}
+      - {pin: E5-14, how: drawing, ref: "sheet 1"}
+  STATE_N:
+    desc: "read BASE+4: controller status onto the bus"
+    pins:
+      - {pin: E5-7,  how: drawing, ref: "sheet 1-2"}
+      - {pin: G1-1,  how: drawing, ref: "sheet 2"}
+      - {pin: G1-19, how: drawing, ref: "sheet 2"}
+  DFR_N:
+    desc: "read BASE+6: data port onto the bus. Also resets the direction latch B3 (B3-1) and goes to A2-9"
+    pins:
+      - {pin: E5-5,  how: drawing, ref: "sheet 1-2"}
+      - {pin: G2-1,  how: drawing, ref: "sheet 2; meter 2026-12-04 from B3-1"}
+      - {pin: G2-19, how: drawing, ref: "sheet 2; meter 2026-12-04 from B3-1"}
+      - {pin: B3-1,  how: meter,   ref: "2026-12-04, sweep from B3-1"}
+      - {pin: A2-9,  how: meter,   ref: "2026-12-04"}
+  DFW_N:
+    desc: "write BASE+6 (data port). Reaches the 74LS165's load input through a factory rework wire (thin blue wire, solder side); a cut trace between E3 and E4 goes with it"
+    pins:
+      - {pin: E5-11, how: meter, ref: "2026-11-30 n28; named DFW/ on drawing sheet 1"}
+      - {pin: E2-1,  how: meter, ref: "2026-11-30 n28"}
+      - {pin: B3-5,  how: meter, ref: "2026-12-04, sweep from B3-5: sets the direction latch B3"}
+      - {pin: A2-10, how: meter, ref: "2026-12-04"}
+
+  # ------------------------------------------ ribbon P2, inputs
+  DCLK:
+    desc: "bit clock recovered by the interface board's separator (5 MHz; RCLK in some notes)"
+    complete: true
+    pins:
+      - {pin: P2-21, how: meter, ref: "2026-11-30 n28"}
+      - {pin: F5-4,  how: meter, ref: "2026-11-30 n28; also drawing sheet 1"}
+      - {pin: G3-13, how: meter, ref: "2026-11-30 n28"}
+  RDATA_N:
+    desc: "read data from the separator, idle high, a 1 is low. THE VENDOR DRAWING SAYS F2-4: WRONG, it is F2-5"
+    pins:
+      - {pin: P2-17, how: meter, ref: "2026-11-28 n26"}
+      - {pin: F2-5,  how: meter, ref: "2026-11-28 n26; waveform confirmed on the scope the same day"}
+      - {pin: F2-9,  how: meter, ref: "2026-12-03, sweep from F2-9: one input of the compare gate"}
+      - {pin: B5-2,  how: meter, ref: "2026-12-03"}
+      - {pin: D4-3,  how: meter, ref: "2026-12-03"}
+  INDEX_N:
+    desc: "delayed index from the interface board. The drawing shows a 1 k pull-up here; none of the eight resistors on the board is on it (2026-12-05)"
+    pins:
+      - {pin: P2-23, how: drawing, ref: "sheet 1"}
+      - {pin: C4-11, how: drawing, ref: "sheet 1"}
+  SECT_N:
+    desc: "sector pulse (one per gray mark) from the interface board"
+    pins:
+      - {pin: P2-19, how: meter, ref: "2026-12-02, sweep from D5-1; also drawing sheet 1"}
+      - {pin: A2-5,  how: meter, ref: "2026-12-02; also drawing sheet 1"}
+      - {pin: D5-1,  how: meter, ref: "2026-12-02: input A of the ENABLE gate"}
+      - {pin: R7-1, how: meter,   ref: "2026-12-05; also drawing sheet 1"}
+  RESET:
+    desc: "reset from the interface board (S-100 RESET/ inverted there): F3 gate 4 (internal reset) and F2 gate 4 (clear of the command register)"
+    pins:
+      - {pin: P2-4,  how: drawing, ref: "sheet 1"}
+      - {pin: F3-11, how: meter,   ref: "2026-12-04, sweep from F2-12; also drawing sheet 1"}
+      - {pin: F2-12, how: meter,   ref: "2026-12-04"}
+  CINT_N:
+    desc: "seek-end interrupt request from the interface board"
+    pins:
+      - {pin: P2-11, how: drawing, ref: "sheet 1"}
+      - {pin: C1-9,  how: meter,   ref: "2026-12-05 from R2; also drawing sheet 1"}
+      - {pin: C1-10, how: drawing, ref: "sheet 1"}
+      - {pin: R2-1, how: meter,   ref: "2026-12-05, sweep from R2; also drawing sheet 1"}
+  CINT:
+    desc: "CINT/ inverted: status bit 6 (SEEK END) and, re-inverted by C1 gate 2, interrupt jumper pad B"
+    pins:
+      - {pin: C1-8,  how: meter,   ref: "2026-12-05 from R3; also drawing sheet 1"}
+      - {pin: C1-4,  how: drawing, ref: "sheet 1"}
+      - {pin: C1-5,  how: drawing, ref: "sheet 1"}
+      - {pin: R3-1, how: meter,   ref: "2026-12-05, sweep from R3; also drawing sheet 1"}
+      - {pin: G1-6,  how: drawing, ref: "sheet 2"}
+  INT:
+    desc: "DONE: Q/ of A5 flip-flop 2. Status bit 0 and, through C1 gate 1, interrupt jumper pad A"
+    pins:
+      - {pin: A5-8,  how: meter, ref: "2026-12-02, sweep from A5-8: the driver"}
+      - {pin: C1-1,  how: meter, ref: "2026-12-02; also drawing sheet 1"}
+      - {pin: C1-2,  how: drawing, ref: "sheet 1"}
+      - {pin: G1-11, how: meter, ref: "2026-12-02; also drawing sheet 2"}
+
+  # ------------------------------------------ ribbon P2, outputs
+  WG_N:
+    desc: "write gate, low = write. By itself the drive's WRITE GATE (the interface board only gates it with the drive enable)"
+    pins:
+      - {pin: E4-11, how: drawing, ref: "sheet 2; every blip seen on this pin with the scope 2026-11-27 n25"}
+      - {pin: P2-13, how: drawing, ref: "sheet 2"}
+  RG_N:
+    desc: "read gate, low = read: Q/ of E4 flip-flop 2 (word bit 5). Also H1-1"
+    pins:
+      - {pin: E4-6,  how: drawing, ref: "sheet 2"}
+      - {pin: H1-1,  how: meter,   ref: "2026-12-04, sweep from H1-1"}
+      - {pin: P2-15, how: drawing, ref: "sheet 2"}
+  WFSCT_N:
+    desc: "H4 output Y0: microcode function 1 (41h wait for SECTOR, 51h write gray mark). While low it holds shift register G5 and both D3 flip-flops cleared and, inverted by D4, selects the sector-wait term of the ENABLE gate. On the ribbon it is WFSCT/"
+    pins:
+      - {pin: H4-15, how: meter, ref: "2026-12-02, sweep from H4-15 (found G5-9, D4-9); also drawing sheet 2"}
+      - {pin: P2-9,  how: meter, ref: "2026-12-02, re-check from H4-15; also drawing sheet 2"}
+      - {pin: G5-9,  how: meter, ref: "2026-12-02"}
+      - {pin: D4-9,  how: meter, ref: "2026-12-02"}
+      - {pin: D3-15, how: meter, ref: "2026-12-02, sweep from G5-9, confirmed from H4-15"}
+      - {pin: D3-1,  how: meter, ref: "2026-12-02, sweep from G5-9, confirmed from H4-15"}
+  WDATA_N:
+    desc: "serial write data to the interface board's precompensation = G4 (74S64) = not(fetch flag/ . C3_Q + H5_QH . Y6 + B2_QC . Y5): during a repeat word the RAM's data, during function D (sync / data / check, 5Dh) the check register output H5 QH, during function B (field mark, 5Bh) bit 2 of the bit counter. Rests on the from-memory 74S64 pin table"
+    pins:
+      - {pin: G4-8,  how: drawing, ref: "sheet 2"}
+      - {pin: F2-1,  how: meter,   ref: "2026-12-04, sweep from F2-1"}
+      - {pin: P2-25, how: drawing, ref: "sheet 2"}
+
+  # ----------------------------------------------- clock path
+  F5_Q1:
+    desc: "Q of F5 flip-flop 1 (clocked by DCLK): high lets the disk clock through G3 gate 4, low in write mode. Swept 2026-12-02: nothing else on it"
+    complete: true
+    pins:
+      - {pin: F5-6,  how: meter, ref: "2026-11-28 n26"}
+      - {pin: G3-12, how: meter, ref: "2026-11-28 n26"}
+  G3_11:
+    desc: "DCLK NAND F5_Q1: the gated, inverted disk clock"
+    pins:
+      - {pin: G3-11, how: meter, ref: "2026-11-30 n28"}
+      - {pin: F4-9,  how: meter, ref: "2026-11-30 n28"}
+  BITCLK:
+    desc: "the bit clock: one net from column H to column B, twelve inputs. In a read it is DCLK inverted, two gate delays late. From 2026-11-28 to 2026-12-06 a 24 pF, then 47 pF, capacitor hung on it at B4-2 as a fix for fault 3; removed when the real cause was found"
+    pins:
+      - {pin: F4-8,  how: meter, ref: "2026-11-30 n28: the driver"}
+      - {pin: B4-2,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: B4-5,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: B4-10, how: meter, ref: "2026-11-30 n28"}
+      - {pin: B2-2,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: C2-2,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: D2-2,  how: meter, ref: "2026-11-30 n28"}
+      - {pin: D3-4,  how: meter, ref: "2026-11-30 n28"}
+      - {pin: D3-12, how: meter, ref: "2026-11-30 n28"}
+      - {pin: C5-12, how: meter, ref: "2026-11-30 n28"}
+      - {pin: F5-12, how: meter, ref: "2026-11-30 n28"}
+      - {pin: G5-8,  how: meter, ref: "2026-11-30 n28"}
+      - {pin: H5-8,  how: meter, ref: "2026-11-30 n28"}
+
+  # ----------------------------------------------- enable path
+  F4_6:
+    desc: "output of F4 gate 2 (74S11) = B2 QA . QB . QC: bit 7, the last bit of the byte. Swept 2026-11-30"
+    complete: true
+    pins:
+      - {pin: F4-6,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: A4-2,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: D2-10, how: meter, ref: "2026-11-27 n25"}
+      - {pin: D5-6,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: D5-11, how: meter, ref: "2026-11-30 n28"}
+      - {pin: D5-12, how: meter, ref: "2026-11-30 n28"}
+      - {pin: C5-14, how: meter, ref: "2026-11-30 n28"}
+      - {pin: A3-5,  how: meter, ref: "2026-11-30 n28"}
+      - {pin: A3-11, how: meter, ref: "2026-11-30 n28"}
+      - {pin: B3-9,  how: meter, ref: "2026-11-30 n28"}
+      - {pin: A3-12, how: meter, ref: "2026-12-03, sweep from A3-12 (missed in the sweep of 2026-11-30)"}
+  ENABLE:
+    desc: "count enable of the three 74LS161 (ENP) and one input of the register-clock gate; low while the sequencer waits. The net with the dip at a blip"
+    pins:
+      - {pin: D5-8,  how: meter, ref: "2026-11-30 n28: the driver"}
+      - {pin: A4-5,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: C4-13, how: meter, ref: "2026-11-30 n28"}
+      - {pin: B2-7,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: C2-7,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: D2-7,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: B2-10, how: meter, ref: "2026-12-03, sweep from B2-10: ENT of the bit counter"}
+      - {pin: B3-11, how: meter, ref: "2026-12-03"}
+  ENABLE_N:
+    desc: "ENABLE inverted by C4"
+    pins:
+      - {pin: C4-12, how: photo, ref: "2026-11-30 n28"}
+      - {pin: B4-9,  how: photo, ref: "2026-11-30 n28"}
+
+  # ----------------------------------------------- register clock
+  F5_Q2:
+    desc: "Q of F5 flip-flop 2, the fetch flag: high while microcode words are executed (it enables the register clock and, through Q/, the function decoder), low while a word repeats over the 256-byte buffer. Also selects the upper or lower part of the RAM C3 (F1 term G.H.I) and goes to H1-5. Stayed high through every blip capture"
+    pins:
+      - {pin: F5-10, how: meter, ref: "2026-11-27 n25"}
+      - {pin: A4-1,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: F1-5,  how: meter, ref: "2026-12-04, sweep from F1-5"}
+      - {pin: H1-5,  how: meter, ref: "2026-12-04"}
+  BUSY:
+    desc: "operation in progress (status bit 1; START on the vendor drawing): Q of E3 flip-flop 4, the START bit of the command register (BASE+4 bit 3). Holds F5 flip-flop 2 preset while idle"
+    pins:
+      - {pin: E3-15, how: meter, ref: "2026-11-27 n25: the driver"}
+      - {pin: A4-4,  how: meter, ref: "2026-11-27 n25"}
+      - {pin: A4-3,  how: meter, ref: "2026-11-27 n25: unused pin tied to pin 4"}
+      - {pin: G1-13, how: meter, ref: "2026-11-27 n25; also drawing sheet 2"}
+      - {pin: F5-11, how: meter, ref: "2026-11-27 n25"}
+      - {pin: C1-12, how: meter, ref: "2026-11-27 n25"}
+      - {pin: A2-13, how: meter, ref: "2026-12-02, sweep from A2-13 (found A4-3, F5-11, E3-15, C1-12, G1-13)"}
+  A4_6:
+    desc: "NAND of F5_Q2, F4_6, BUSY, ENABLE: low = let a register clock out"
+    pins:
+      - {pin: A4-6, how: meter, ref: "2026-11-27 n25"}
+      - {pin: B4-1, how: meter, ref: "2026-11-27 n25"}
+  REGCLK:
+    desc: "register clock: A4_6 OR BITCLK. A ~100-140 ns low pulse once per 8 bits; loads the word registers on its rising edge"
+    pins:
+      - {pin: B4-3, how: meter, ref: "2026-11-27 n25: the driver"}
+      - {pin: E4-9, how: meter, ref: "2026-11-27 n25"}
+      - {pin: H3-9, how: meter, ref: "2026-11-27 n25"}
+
+  # ----------------------------------------------- counters, RAM
+  TIED_UP:
+    desc: "inputs tied high ('T.U.' on the vendor drawing): the clear of all three address counters, K/ of three flip-flops, D and preset of A5 flip-flop 1, E5's 1C. No output on the net. 500 ohm to +5 V: two pull-up resistors in two places on the board, in parallel"
+    pins:
+      - {pin: R5-1, how: meter, ref: "2026-12-02: F5-3 reads 500 ohm to +5 V, through resistors in two places; 2026-12-05 sweep from R5"}
+      - {pin: R8-1, how: meter, ref: "2026-12-05: 'connected to R5' (the sweep note 'a2 2' read as A5-2)"}
+      - {pin: F5-3,  how: meter, ref: "2026-12-02, sweep from F5-3"}
+      - {pin: E5-1,  how: meter, ref: "2026-12-02; 'T.U.' on drawing sheet 1"}
+      - {pin: A5-2,  how: meter, ref: "2026-12-02"}
+      - {pin: A5-4,  how: meter, ref: "2026-12-02"}
+      - {pin: B2-1,  how: meter, ref: "2026-12-02; chain seen on the photo 2026-11-28"}
+      - {pin: C2-1,  how: meter, ref: "2026-12-02; chain seen on the photo 2026-11-28"}
+      - {pin: D2-1,  how: meter, ref: "2026-12-02; chain seen on the photo 2026-11-28"}
+      - {pin: D3-3,  how: meter, ref: "2026-12-02"}
+      - {pin: D3-13, how: meter, ref: "2026-12-02"}
+  E4_Q1:
+    desc: "Q of E4's first flip-flop, word bit 6 (D = H2 QA; 0 only in the end word 0Fh). J and clear of F5 flip-flop 1: when it goes low F5-6 goes low at once, when it goes high F5-6 follows at the next DCLK rising edge"
+    pins:
+      - {pin: E4-2, how: meter, ref: "2026-12-02, sweep from F5-2: the driver"}
+      - {pin: F5-2, how: meter, ref: "2026-12-02"}
+      - {pin: F5-1, how: meter, ref: "2026-12-02"}
+  RAM_WE_N:
+    desc: "write pulse of both RAMs and clock of the shift register E2: B4 gate 2 = BITCLK OR B5_8: a low pulse in each bit clock low phase while a RAM write is allowed"
+    pins:
+      - {pin: B4-6,  how: meter, ref: "2026-12-03, sweep from C3-8: the driver"}
+      - {pin: B1-12, how: meter, ref: "2026-12-03; first read from the photo 2026-11-28"}
+      - {pin: C3-8,  how: meter, ref: "2026-12-03"}
+      - {pin: E2-2,  how: meter, ref: "2026-12-03"}
+
+  # ----------------------------------------------- H4 Y7 and its capacitor
+  H4_Y7_N:
+    desc: "decoded microcode function line Y7 of H4, slowed by 470 pF to ground"
+    pins:
+      - {pin: H4-7,  how: meter, ref: "2026-11-28 n26: the driver"}
+      - {pin: D4-5,  how: meter, ref: "2026-11-28 n26"}
+      - {pin: F2-13, how: meter, ref: "2026-11-28 n26"}
+      - {pin: A5-13, how: meter, ref: "2026-12-02, sweep from A5-13: clear/ of the DONE flip-flop"}
+      - {pin: CX1-1, how: meter, ref: "2026-11-28 n26"}
+
+  # ----------------------------------------------- G3 pulse shaper
+  G3_3:
+    desc: "G3 gate 1 output into the RC"
+    pins:
+      - {pin: G3-3,  how: meter, ref: "2026-11-28 n26"}
+      - {pin: R1-1, how: meter, ref: "2026-11-28 n26"}
+  G3_RC:
+    desc: "RC node: 220 R from G3-3, capacitor CX2 to ground, both inputs of G3 gate 3"
+    pins:
+      - {pin: R1-2, how: meter, ref: "2026-11-28 n26"}
+      - {pin: CX2-1, how: meter, ref: "2026-11-28 n26"}
+      - {pin: G3-9,  how: meter, ref: "2026-11-28 n26"}
+      - {pin: G3-10, how: meter, ref: "2026-11-28 n26"}
+  G3_8:
+    desc: "G3 gate 3 output back into gate 2"
+    pins:
+      - {pin: G3-8, how: meter, ref: "2026-11-28 n26"}
+      - {pin: G3-5, how: meter, ref: "2026-11-28 n26"}
+  G3_6:
+    desc: "G3 gate 2 output: back into gate 1, and the second input of the bit clock AND (F4 gate 3). On the scope: flat high in a read, a ~65 ns low pulse per bit in write mode"
+    pins:
+      - {pin: G3-6,  how: meter, ref: "2026-11-28 n26"}
+      - {pin: G3-2,  how: meter, ref: "2026-11-28 n26"}
+      - {pin: F4-10, how: meter, ref: "2026-12-02, from F4-10"}
+
+  # ----------------------------------------------- found 2026-12-02
+  ADR_N:
+    desc: "write strobe of BASE+5 (buffer address), ADR/ on the vendor drawing. Third input of the bit clock AND: a CPU write of the buffer address holds the bit clock low and its end makes one clock edge. Also gates pulse-shaper gate 1"
+    pins:
+      - {pin: E5-10, how: meter, ref: "2026-12-02, sweep from F4-11: the driver"}
+      - {pin: F4-11, how: meter, ref: "2026-12-02"}
+      - {pin: G3-1,  how: meter, ref: "2026-12-02"}
+      - {pin: D4-13, how: meter, ref: "2026-12-02"}
+  D4_8:
+    desc: "WFSCT_N inverted = function 1 selected = input D of the ENABLE gate: with SECT/ and F4_6 it forms the 'wait for SECTOR' term"
+    pins:
+      - {pin: D4-8,  how: meter, ref: "2026-12-02, sweep from D5-13: the driver"}
+      - {pin: D5-13, how: meter, ref: "2026-12-02"}
+  D4_6:
+    desc: "H4_Y7_N inverted = inputs E and F of the ENABLE gate: a product term of its own, not gated by F4_6. If H4 Y7 is the end-of-operation word this is what stops the sequencer"
+    pins:
+      - {pin: D4-6, how: meter, ref: "2026-12-02, sweep from D5-2: the driver"}
+      - {pin: D5-2, how: meter, ref: "2026-12-02"}
+      - {pin: D5-3, how: meter, ref: "2026-12-02"}
+  A4_8:
+    desc: "A4 gate 2 output = not(G5 QA . QB . QC): low when the first three stages of G5 all hold a 1, i.e. three 1 bits in a row: the mark detector. Input G of the ENABLE gate"
+    pins:
+      - {pin: A4-8, how: meter, ref: "2026-12-02, sweep from D5-4: the driver"}
+      - {pin: D5-4, how: meter, ref: "2026-12-02"}
+  D4_10:
+    desc: "H4_Y1_N inverted = function 3 (wait for the mark) selected = input H of the ENABLE gate"
+    pins:
+      - {pin: D4-10, how: meter, ref: "2026-12-02, sweep from D5-5: the driver"}
+      - {pin: D5-5,  how: meter, ref: "2026-12-02"}
+  A2_11:
+    desc: "A2 gate 4 output = not(A5_Q2 . BUSY) = input J of the ENABLE gate: high when idle, and during an operation whenever A5 flip-flop 2 is clear"
+    pins:
+      - {pin: A2-11, how: meter, ref: "2026-12-02, sweep from D5-9: the driver"}
+      - {pin: D5-9,  how: meter, ref: "2026-12-02"}
+  C5_Q2:
+    desc: "Q of C5 flip-flop 2 (J = F4_6, clocked by the bit clock) = input K of the ENABLE gate; also to B5 and F4 gate 1"
+    pins:
+      - {pin: C5-10, how: meter, ref: "2026-12-02, sweep from D5-10: the driver"}
+      - {pin: D5-10, how: meter, ref: "2026-12-02"}
+      - {pin: B5-3,  how: meter, ref: "2026-12-02"}
+      - {pin: F4-2,  how: meter, ref: "2026-12-02"}
+  G5_QA:
+    desc: "first stage of shift register G5 (74LS164, clocked by the bit clock); two inputs of the mark detector A4 gate 2"
+    pins:
+      - {pin: G5-3,  how: meter, ref: "2026-12-02, from A4-12: the driver"}
+      - {pin: A4-12, how: meter, ref: "2026-12-02"}
+      - {pin: A4-13, how: meter, ref: "2026-12-02: tied to pin 12"}
+  G5_QB:
+    desc: "second stage of G5; mark detector input"
+    pins:
+      - {pin: G5-4,  how: meter, ref: "2026-12-02, from A4-10: the driver"}
+      - {pin: A4-10, how: meter, ref: "2026-12-02"}
+  G5_QC:
+    desc: "third stage of G5; mark detector input"
+    pins:
+      - {pin: G5-5, how: meter, ref: "2026-12-02, from A4-9: the driver"}
+      - {pin: A4-9, how: meter, ref: "2026-12-02"}
+  A5_Q2:
+    desc: "Q of A5 flip-flop 2, the DONE flip-flop (its Q/ is DONE): preset by RST_N, cleared by H4_Y7_N, clocked by the index. Low = operation finished: the ENABLE gate's fourth term then stops the counters at the word boundary"
+    pins:
+      - {pin: A5-9,  how: meter, ref: "2026-12-02, sweep from A2-12: the driver"}
+      - {pin: A2-12, how: meter, ref: "2026-12-02"}
+  INDEX:
+    desc: "INDEX/ from the ribbon inverted by C4: clock of both A5 flip-flops"
+    pins:
+      - {pin: C4-10, how: meter, ref: "2026-12-02, sweep from A5-11: the driver"}
+      - {pin: A5-11, how: meter, ref: "2026-12-02"}
+      - {pin: A5-3,  how: meter, ref: "2026-12-02"}
+  A5_D2:
+    desc: "D of the DONE flip-flop = C1 gate 4 (open collector NAND of BUSY and INDST), pulled up by R6. Sampled at each index pulse"
+    pins:
+      - {pin: C1-11, how: meter, ref: "2026-12-02, sweep from A5-12: the driver"}
+      - {pin: A5-12, how: meter, ref: "2026-12-02; 2026-12-05 from R6"}
+      - {pin: R6-1,  how: meter, ref: "2026-12-05"}
+  RST_N:
+    desc: "internal reset, low active: F3 gate 4 = NOR(RESET from the ribbon, CMD): active at power-on reset and during every write to BASE+4. Clears E4, H3, H2 and A5 flip-flop 1, presets the DONE flip-flop and C5 flip-flop 2"
+    pins:
+      - {pin: F3-13, how: meter, ref: "2026-12-02, sweep from A5-10: the driver"}
+      - {pin: A5-10, how: meter, ref: "2026-12-02"}
+      - {pin: A5-1,  how: meter, ref: "2026-12-02"}
+      - {pin: C5-11, how: meter, ref: "2026-12-02"}
+      - {pin: F4-13, how: meter, ref: "2026-12-02"}
+      - {pin: E4-1,  how: meter, ref: "2026-12-02"}
+      - {pin: H3-1,  how: meter, ref: "2026-12-02"}
+      - {pin: A2-1,  how: meter, ref: "2026-12-02"}
+      - {pin: H2-9,  how: meter, ref: "2026-12-02"}
+  H4_Y1_N:
+    desc: "H4 output Y1: microcode function 3, wait for the field mark (63h)"
+    pins:
+      - {pin: H4-14, how: meter, ref: "2026-12-02, sweep from H4-14: the driver"}
+      - {pin: D4-11, how: meter, ref: "2026-12-02"}
+  H4_Y2_N:
+    desc: "H4 output Y2: microcode function 5, compare (65h)"
+    pins:
+      - {pin: H4-13, how: meter, ref: "2026-12-02, sweep from H4-13: the driver"}
+      - {pin: F3-5,  how: meter, ref: "2026-12-02"}
+  H4_Y3_N:
+    desc: "H4 output Y3: microcode function 7, check bytes (67h)"
+    pins:
+      - {pin: H4-12, how: meter, ref: "2026-12-02, sweep from H4-12: the driver"}
+      - {pin: F3-3,  how: meter, ref: "2026-12-02"}
+  H4_Y4_N:
+    desc: "H4 output Y4: microcode function 9, test (49h)"
+    pins:
+      - {pin: H4-11, how: meter, ref: "2026-12-02, sweep from H4-11: the driver"}
+      - {pin: D4-1,  how: meter, ref: "2026-12-02"}
+  H4_Y5_N:
+    desc: "H4 output Y5: microcode function B, write the field mark (5Bh). Clears shift register H5"
+    pins:
+      - {pin: H4-10, how: meter, ref: "2026-12-02, sweep from H4-10: the driver"}
+      - {pin: H5-9,  how: meter, ref: "2026-12-02"}
+      - {pin: C4-3,  how: meter, ref: "2026-12-02"}
+  H4_Y6_N:
+    desc: "H4 output Y6: microcode function D, sync / data (6Dh, DDh, 5Dh). One of the two serial inputs of G5: G5 shifts in zeros while it is low"
+    pins:
+      - {pin: H4-9, how: meter, ref: "2026-12-02, sweeps from H4-9 and from G5-1: the driver"}
+      - {pin: G5-1, how: meter, ref: "2026-12-02"}
+      - {pin: C4-5, how: meter, ref: "2026-12-02"}
+  H3_1Q:
+    desc: "H3 flip-flop 1: enable G1 of the function decoder H4 (bit 0 of the microcode word, by the routines' word values)"
+    pins:
+      - {pin: H3-2, how: meter, ref: "2026-12-02, from H4-6: the driver"}
+      - {pin: H4-6, how: meter, ref: "2026-12-02"}
+  H3_2Q:
+    desc: "H3 flip-flop 2: select A of H4 (word bit 1)"
+    pins:
+      - {pin: H3-7, how: meter, ref: "2026-12-02, from H4-1: the driver"}
+      - {pin: H4-1, how: meter, ref: "2026-12-02"}
+  H3_4Q:
+    desc: "H3 flip-flop 4: select B of H4 (word bit 2)"
+    pins:
+      - {pin: H3-15, how: meter, ref: "2026-12-02, from H4-2: the driver"}
+      - {pin: H4-2,  how: meter, ref: "2026-12-02"}
+  H3_3Q:
+    desc: "H3 flip-flop 3: select C of H4 (word bit 3)"
+    pins:
+      - {pin: H3-10, how: meter, ref: "2026-12-02, from H4-3: the driver"}
+      - {pin: H4-3,  how: meter, ref: "2026-12-02"}
+  F5_Q2_N:
+    desc: "Q/ of F5 flip-flop 2: both low-active enables of the function decoder H4 (tied together), and inputs of B5, G4, F3 and F1"
+    pins:
+      - {pin: F5-9,  how: meter, ref: "2026-12-02, sweep from H4-4: the driver"}
+      - {pin: H4-4,  how: meter, ref: "2026-12-02"}
+      - {pin: H4-5,  how: meter, ref: "2026-12-02"}
+      - {pin: B5-9,  how: meter, ref: "2026-12-02"}
+      - {pin: G4-12, how: meter, ref: "2026-12-02"}
+      - {pin: G4-1,  how: meter, ref: "2026-12-02"}
+      - {pin: G4-13, how: meter, ref: "2026-12-04, sweep from G4-13"}
+      - {pin: F3-8,  how: meter, ref: "2026-12-02"}
+      - {pin: F1-9,  how: meter, ref: "2026-12-02"}
+  G5_SERB:
+    desc: "second serial input of G5 = H1-8 (74LS51) = not(RG . F2_6 + RG_N . F2_3), a 2-to-1 selector, inverted: with the read gate on, the read data xor the check register (F2-6); with it off, F2-3"
+    pins:
+      - {pin: H1-8, how: meter, ref: "2026-12-02, from G5-2"}
+      - {pin: G5-2, how: meter, ref: "2026-12-02"}
+  D3_J1:
+    desc: "J of the compare-error flip-flop = F3 gate 2 = NOR(H4_Y2_N, F3-6): set while function 5 (compare) is selected and F3-6 is low"
+    pins:
+      - {pin: F3-4, how: meter, ref: "2026-12-02, sweep from D3-2: the driver"}
+      - {pin: D3-2, how: meter, ref: "2026-12-02"}
+  D3_J2:
+    desc: "J of D3 flip-flop 2 = F3 gate 1 = NOR(H4_Y3_N, F3-2): set while function 7 (check bytes) is selected and F3-2 is low"
+    pins:
+      - {pin: F3-1,  how: meter, ref: "2026-12-02, sweep from D3-14: the driver"}
+      - {pin: D3-14, how: meter, ref: "2026-12-02"}
+  COMPER:
+    desc: "COMPARE ERROR: Q of D3 flip-flop 1 (K/ tied high, so it stays set once set; cleared by WFSCT_N, i.e. while function 1 is selected). Status bit 2, and input A of A3"
+    pins:
+      - {pin: D3-6,  how: meter, ref: "2026-12-02, sweep from D3-6: the driver"}
+      - {pin: A3-1,  how: meter, ref: "2026-12-02"}
+      - {pin: G1-15, how: meter, ref: "2026-12-02; COMPER on drawing sheet 2"}
+  LPER:
+    desc: "check error (LPER on the drawing, CRC ERROR in the manual): Q of D3 flip-flop 2, set through F3 gate 1 while function 7 (check bytes) is selected, cleared by WFSCT_N. Status bit 3, and input I of A3"
+    pins:
+      - {pin: D3-10, how: meter, ref: "2026-12-03, re-beep of D3-10: the driver (the report of 2026-12-02 was a slip onto D2-10)"}
+      - {pin: A3-6,  how: meter, ref: "2026-12-03"}
+      - {pin: G1-17, how: meter, ref: "2026-12-03; LPER on drawing sheet 2"}
+  C2_RCO:
+    desc: "ripple carry of counter C2 = J of F5 flip-flop 2"
+    pins:
+      - {pin: C2-15, how: meter, ref: "2026-12-02, sweep from F5-14: the driver"}
+      - {pin: F5-14, how: meter, ref: "2026-12-02"}
+  B3_8:
+    desc: "B3 gate 3 output = not(F4_6 . C3_Q . ENABLE) = K/ of F5 flip-flop 2: low at the last bit of a word whose last bit (bit 7) is 1"
+    pins:
+      - {pin: B3-8,  how: meter, ref: "2026-12-02, sweep from F5-13: the driver"}
+      - {pin: F5-13, how: meter, ref: "2026-12-02"}
+  C5_Q1:
+    desc: "Q of C5 flip-flop 1 = K/ of C5 flip-flop 2"
+    pins:
+      - {pin: C5-6,  how: meter, ref: "2026-12-02, sweep from C5-13: the driver"}
+      - {pin: C5-13, how: meter, ref: "2026-12-02"}
+  C5_Q2_N:
+    desc: "Q/ of C5 flip-flop 2, to B5"
+    pins:
+      - {pin: C5-9, how: meter, ref: "2026-12-02, sweep from C5-9: the driver"}
+      - {pin: B5-1, how: meter, ref: "2026-12-02"}
+      - {pin: B5-4, how: meter, ref: "2026-12-02"}
+  B2_QA:
+    desc: "counter B2 bit 0; with QB and QC it makes F4_6 = bit 7 of the byte; bit address (bit within the byte) of both RAMs"
+    pins:
+      - {pin: B2-14, how: meter, ref: "2026-12-02: the driver"}
+      - {pin: F4-3,  how: meter, ref: "2026-12-02"}
+      - {pin: C3-1,  how: meter, ref: "2026-12-04, sweep from C3-1: bit address of the big RAM"}
+      - {pin: B1-1,  how: meter, ref: "2026-12-04: bit address of the compare RAM"}
+  B2_QB:
+    desc: "counter B2 bit 1; bit address (bit within the byte) of both RAMs"
+    pins:
+      - {pin: B2-13, how: meter, ref: "2026-12-02: the driver"}
+      - {pin: F4-4,  how: meter, ref: "2026-12-02"}
+      - {pin: C3-2,  how: meter, ref: "2026-12-04, sweep from C3-2"}
+      - {pin: B1-2,  how: meter, ref: "2026-12-04"}
+  B2_QC:
+    desc: "counter B2 bit 2; bit address (bit within the byte) of both RAMs"
+    pins:
+      - {pin: B2-12, how: meter, ref: "2026-12-02: the driver"}
+      - {pin: F4-5,  how: meter, ref: "2026-12-02"}
+      - {pin: C3-3,  how: meter, ref: "2026-12-04, sweep from C3-3 (first typed as 'c2 3', confirmed)"}
+      - {pin: B1-15, how: meter, ref: "2026-12-04"}
+      - {pin: G4-4,  how: meter, ref: "2026-12-04"}
+  F4_12:
+    desc: "F4 gate 1 output = F4-1 . C5_Q2 . RST_N = preset/ of C5 flip-flop 1"
+    pins:
+      - {pin: F4-12, how: meter, ref: "2026-12-02, sweep from F4-12: the driver"}
+      - {pin: C5-5,  how: meter, ref: "2026-12-02"}
+  INDST:
+    desc: "Q of A5 flip-flop 1: set by the first index pulse after the internal reset. Status bit 4 (INDST on the drawing), and with BUSY, through C1 gate 4, the D of the DONE flip-flop: the second index pulse ends an operation that is still busy"
+    pins:
+      - {pin: A5-5,  how: meter, ref: "2026-12-02, sweep from C1-13: the driver"}
+      - {pin: C1-13, how: meter, ref: "2026-12-02"}
+      - {pin: G1-2,  how: meter, ref: "2026-12-02; INDST on drawing sheet 2"}
+  C4_2:
+    desc: "CMD: the BASE+4 write strobe inverted by C4. Second input of the internal reset NOR: every write to the command register resets the sequencer"
+    pins:
+      - {pin: C4-2,  how: meter, ref: "2026-12-02, sweep from F3-12: the driver"}
+      - {pin: F3-12, how: meter, ref: "2026-12-02"}
+  CTR_LOAD_N:
+    desc: "LOAD/ of the three address counters = output of A3 (74S64): low for ADR (the CPU writes the buffer address) or for TEST . F4_6 . (COMPER or LPER), the microcode's conditional jump"
+    pins:
+      - {pin: A3-8, how: meter, ref: "2026-12-03, sweep from A3-8: the driver"}
+      - {pin: B2-9, how: meter, ref: "2026-12-03"}
+      - {pin: C2-9, how: meter, ref: "2026-12-03"}
+      - {pin: D2-9, how: meter, ref: "2026-12-03"}
+  ADR:
+    desc: "ADR_N inverted by D4: high while the CPU writes the buffer address (BASE+5). Latch enable of D1 (74LS373) and term E.F of A3"
+    pins:
+      - {pin: D4-12, how: meter, ref: "2026-12-03, sweep from A3-2: the driver"}
+      - {pin: A3-2,  how: meter, ref: "2026-12-03"}
+      - {pin: A3-3,  how: meter, ref: "2026-12-03"}
+      - {pin: D1-11, how: meter, ref: "2026-12-03"}
+  TEST:
+    desc: "H4_Y4_N inverted by D4: high while function 9 (test, 49h) is selected. Inputs D and G of A3"
+    pins:
+      - {pin: D4-2,  how: meter, ref: "2026-12-03, sweeps from A3-4 and A3-13: the driver"}
+      - {pin: A3-4,  how: meter, ref: "2026-12-03"}
+      - {pin: A3-13, how: meter, ref: "2026-12-03"}
+  # ----------------------------------------------- CPU write bus and address latch (2026-12-03)
+  BD0:
+    desc: "internal write data bus bit 0: S-100 DO0 buffered by E1"
+    pins:
+      - {pin: E1-9, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D1-3, how: meter, ref: "2026-12-03"}
+      - {pin: E3-5, how: meter, ref: "2026-12-04, sweep from E3-5"}
+      - {pin: E2-6, how: meter, ref: "2026-12-03"}
+  BD1:
+    desc: "internal write data bus bit 1: S-100 DO1 buffered by E1"
+    pins:
+      - {pin: E1-7, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D1-4, how: meter, ref: "2026-12-03"}
+      - {pin: E3-4, how: meter, ref: "2026-12-04, sweep from E3-4"}
+      - {pin: E2-5, how: meter, ref: "2026-12-03"}
+  BD2:
+    desc: "internal write data bus bit 2: S-100 DO2 buffered by E1"
+    pins:
+      - {pin: E1-5, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D1-7, how: meter, ref: "2026-12-03"}
+      - {pin: E3-12, how: meter, ref: "2026-12-04, sweep from E3-12"}
+      - {pin: E2-4, how: meter, ref: "2026-12-03"}
+  BD3:
+    desc: "internal write data bus bit 3: S-100 DO3 buffered by E1"
+    pins:
+      - {pin: E1-3, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D1-8, how: meter, ref: "2026-12-03"}
+      - {pin: E3-13, how: meter, ref: "2026-12-04, sweep from E3-13"}
+      - {pin: E2-3, how: meter, ref: "2026-12-03"}
+  BD4:
+    desc: "internal write data bus bit 4: S-100 DO4 buffered by E1"
+    pins:
+      - {pin: E1-18, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D1-13, how: meter, ref: "2026-12-03"}
+      - {pin: E2-14, how: meter, ref: "2026-12-03"}
+  BD5:
+    desc: "internal write data bus bit 5: S-100 DO5 buffered by E1"
+    pins:
+      - {pin: E1-16, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D1-14, how: meter, ref: "2026-12-03"}
+      - {pin: E2-13, how: meter, ref: "2026-12-03"}
+  BD6:
+    desc: "internal write data bus bit 6: S-100 DO6 buffered by E1"
+    pins:
+      - {pin: E1-14, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D1-17, how: meter, ref: "2026-12-03"}
+      - {pin: E2-12, how: meter, ref: "2026-12-03"}
+  BD7:
+    desc: "internal write data bus bit 7: S-100 DO7 buffered by E1"
+    pins:
+      - {pin: E1-12, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D1-18, how: meter, ref: "2026-12-03"}
+      - {pin: E2-11, how: meter, ref: "2026-12-03"}
+  BA0:
+    desc: "buffer address latch D1 bit 0, to the data input of counter D2 (low nibble)"
+    pins:
+      - {pin: D1-2, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D2-3, how: meter, ref: "2026-12-03"}
+  BA1:
+    desc: "buffer address latch D1 bit 1, to the data input of counter D2 (low nibble)"
+    pins:
+      - {pin: D1-5, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D2-4, how: meter, ref: "2026-12-03"}
+  BA2:
+    desc: "buffer address latch D1 bit 2, to the data input of counter D2 (low nibble)"
+    pins:
+      - {pin: D1-6, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D2-5, how: meter, ref: "2026-12-03"}
+  BA3:
+    desc: "buffer address latch D1 bit 3, to the data input of counter D2 (low nibble)"
+    pins:
+      - {pin: D1-9, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: D2-6, how: meter, ref: "2026-12-03"}
+  BA4:
+    desc: "buffer address latch D1 bit 4, to the data input of counter C2 (high nibble)"
+    pins:
+      - {pin: D1-12, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: C2-3, how: meter, ref: "2026-12-03"}
+  BA5:
+    desc: "buffer address latch D1 bit 5, to the data input of counter C2 (high nibble)"
+    pins:
+      - {pin: D1-15, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: C2-4, how: meter, ref: "2026-12-03"}
+  BA6:
+    desc: "buffer address latch D1 bit 6, to the data input of counter C2 (high nibble)"
+    pins:
+      - {pin: D1-16, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: C2-5, how: meter, ref: "2026-12-03"}
+  BA7:
+    desc: "buffer address latch D1 bit 7, to the data input of counter C2 (high nibble)"
+    pins:
+      - {pin: D1-19, how: meter, ref: "2026-12-03: the driver"}
+      - {pin: C2-6, how: meter, ref: "2026-12-03"}
+  F2_8:
+    desc: "F2 gate 3 output = RDATA/ xor the compare RAM's output (B1-6): the compare result. Low sets COMPARE ERROR while function 5 is selected"
+    pins:
+      - {pin: F2-8, how: meter, ref: "2026-12-03, sweep from F3-6: the driver"}
+      - {pin: F3-6, how: meter, ref: "2026-12-03"}
+  F2_6:
+    desc: "F2 gate 2 output = RDATA/ xor the check register's serial output (F2-4). Low sets the check error while function 7 is selected; also to H1-10"
+    pins:
+      - {pin: F2-6,  how: meter, ref: "2026-12-03, sweep from F3-2: the driver"}
+      - {pin: F3-2,  how: meter, ref: "2026-12-03"}
+      - {pin: H1-10, how: meter, ref: "2026-12-03"}
+  B1_QN:
+    desc: "output of the 256 x 1 RAM B1 = second input of the compare gate (F2 gate 3, with RDATA/): B1 holds the compare buffer"
+    pins:
+      - {pin: B1-6,  how: meter, ref: "2026-12-03, sweep from F2-10: the driver"}
+      - {pin: F2-10, how: meter, ref: "2026-12-03"}
+  D2_RCO:
+    desc: "ripple carry of D2 (low nibble of the byte address) = count enable ENT of C2 (high nibble)"
+    pins:
+      - {pin: D2-15, how: meter, ref: "2026-12-03, sweeps from C2-10 and D2-15: the driver"}
+      - {pin: C2-10, how: meter, ref: "2026-12-03"}
+  # ----------------------------------------------- RAMs (2026-12-03)
+  BYA0:
+    desc: "byte address bit 0 (counter D2), to both RAMs"
+    pins:
+      - {pin: D2-14, how: meter, ref: "2026-12-03, sweep from D2-14: the driver"}
+      - {pin: C3-4, how: meter, ref: "2026-12-03"}
+      - {pin: B1-7, how: meter, ref: "2026-12-03"}
+  BYA1:
+    desc: "byte address bit 1 (counter D2), to both RAMs"
+    pins:
+      - {pin: D2-13, how: meter, ref: "2026-12-03, sweep from D2-13: the driver"}
+      - {pin: C3-5, how: meter, ref: "2026-12-03"}
+      - {pin: B1-9, how: meter, ref: "2026-12-03"}
+  BYA2:
+    desc: "byte address bit 2 (counter D2), to both RAMs"
+    pins:
+      - {pin: D2-12, how: meter, ref: "2026-12-03, sweep from D2-12: the driver"}
+      - {pin: C3-6, how: meter, ref: "2026-12-03"}
+      - {pin: B1-10, how: meter, ref: "2026-12-03"}
+  BYA3:
+    desc: "byte address bit 3 (counter D2), to both RAMs"
+    pins:
+      - {pin: D2-11, how: meter, ref: "2026-12-03, sweep from D2-11: the driver"}
+      - {pin: C3-17, how: meter, ref: "2026-12-03"}
+      - {pin: B1-11, how: meter, ref: "2026-12-03"}
+  BYA4:
+    desc: "byte address bit 4 (counter C2), to the 4096 x 1 RAM only"
+    pins:
+      - {pin: C2-14, how: meter, ref: "2026-12-03, sweep from C2-14: the driver"}
+      - {pin: C3-16, how: meter, ref: "2026-12-03"}
+  BYA5:
+    desc: "byte address bit 5 (counter C2), to the 4096 x 1 RAM only"
+    pins:
+      - {pin: C2-13, how: meter, ref: "2026-12-03, sweep from C2-13: the driver"}
+      - {pin: C3-15, how: meter, ref: "2026-12-03"}
+  BYA6:
+    desc: "byte address bit 6 (counter C2), to the 4096 x 1 RAM only"
+    pins:
+      - {pin: C2-12, how: meter, ref: "2026-12-03, sweep from C2-12: the driver"}
+      - {pin: C3-14, how: meter, ref: "2026-12-03"}
+  BYA7:
+    desc: "byte address bit 7 (counter C2), to F1 (74S64), not to a RAM directly"
+    pins:
+      - {pin: C2-11, how: meter, ref: "2026-12-03, sweep from C2-11: the driver"}
+      - {pin: F1-10, how: meter, ref: "2026-12-03"}
+      - {pin: F1-11, how: meter, ref: "2026-12-03"}
+  E2_QH_N:
+    desc: "inverted serial output of the CPU-side shift register E2: data input of the compare RAM B1 (so compare bytes are stored inverted) and one input of the RAM data multiplexer B5"
+    pins:
+      - {pin: E2-7,  how: meter, ref: "2026-12-03, sweep from B1-13: the driver"}
+      - {pin: B1-13, how: meter, ref: "2026-12-03"}
+      - {pin: B5-5,  how: meter, ref: "2026-12-03"}
+  B1_S1_N:
+    desc: "chip select of the compare RAM B1 (its other two selects are grounded) = H1-6 (74LS51) = not(CBE + RG . fetch flag): B1 is selected while the CPU writes the compare buffer, and while microcode with the read gate on is executed"
+    pins:
+      - {pin: H1-6, how: meter, ref: "2026-12-03, from B1-3"}
+      - {pin: B1-3, how: meter, ref: "2026-12-03"}
+  C3_Q:
+    desc: "output of the 4096 x 1 RAM C3: both serial inputs of the word shift register H2 (pins 1 and 2 tied), input B of the write data gate G4, and B3-10 (sampled at the last bit of a word: bit 7, the repeat bit)"
+    pins:
+      - {pin: C3-7,  how: meter, ref: "2026-12-03, sweeps from C3-7 and from B3-10: the driver"}
+      - {pin: H2-1,  how: meter, ref: "2026-12-03"}
+      - {pin: G4-11, how: meter, ref: "2026-12-03"}
+      - {pin: B3-10, how: meter, ref: "2026-12-03"}
+      - {pin: H2-2,  how: meter, ref: "2026-12-04, sweep from H2-2"}
+  C3_D:
+    desc: "data input of the RAM C3 = B5 gate 2 = not(RDATA/ . C5_Q2 + E2_QH/ . C5_Q2/): the disk data when C5 flip-flop 2 is set, the CPU's serial data when it is clear"
+    pins:
+      - {pin: B5-6,  how: meter, ref: "2026-12-03, sweep from C3-11: the driver"}
+      - {pin: C3-11, how: meter, ref: "2026-12-03"}
+  C3_S_N:
+    desc: "COMPARE BUFFER ENABLE: Q of E3 flip-flop 3, command register bit 2. Deselects the RAM C3 (its S/) while the CPU writes the compare buffer; also to H1-2"
+    pins:
+      - {pin: E3-10, how: meter, ref: "2026-12-03, sweep from C3-10: the driver"}
+      - {pin: C3-10, how: meter, ref: "2026-12-03"}
+      - {pin: H1-2,  how: meter, ref: "2026-12-03"}
+      - {pin: H1-3,  how: meter, ref: "2026-12-04, sweep from H1-3"}
+  E3_2Q:
+    desc: "BANK1: Q of E3 flip-flop 2, command register bit 0. Eighth address bit of the compare RAM B1 (so each microcode bank has its own 16 compare bytes, addressed by the low nibble of the microcode address), and input G of F1"
+    pins:
+      - {pin: E3-7,  how: meter, ref: "2026-12-04, sweep from B1-14: the driver"}
+      - {pin: B1-14, how: meter, ref: "2026-12-04"}
+      - {pin: F1-4,  how: meter, ref: "2026-12-04"}
+  CMD_N:
+    desc: "write strobe of BASE+4, the command register (CMD/ on the vendor drawing): clock of E3, and through C4 the internal reset"
+    pins:
+      - {pin: E5-9, how: meter, ref: "2026-12-04, sweep from E3-9: the driver; CMD/ on drawing sheet 1"}
+      - {pin: E3-9, how: meter, ref: "2026-12-04"}
+      - {pin: C4-1, how: meter, ref: "2026-12-04"}
+  E3_CLR_N:
+    desc: "clear of the command register E3 = F2 gate 4 = H4_Y7_N xor RESET. With RESET low it follows Y7: the end-of-operation word clears START (BUSY), BANK1 and both buffer enables. With RESET high it is low (clear) except during Y7: the XOR serves as an OR"
+    pins:
+      - {pin: F2-11, how: meter, ref: "2026-12-04, sweep from E3-1: the driver"}
+      - {pin: E3-1,  how: meter, ref: "2026-12-04"}
+  DBE:
+    desc: "DATA BUFFER ENABLE: Q of E3 flip-flop 1, command register bit 1. To F1 (inputs A and C) and F3 gate 3, which make the two upper address bits of the RAM C3"
+    pins:
+      - {pin: E3-2,  how: meter, ref: "2026-12-04, sweep from E3-2: the driver"}
+      - {pin: F3-9,  how: meter, ref: "2026-12-04"}
+      - {pin: F1-1,  how: meter, ref: "2026-12-04"}
+      - {pin: F1-12, how: meter, ref: "2026-12-04"}
+      - {pin: F1-13, how: meter, ref: "2026-12-04, sweeps from F1-1 and F1-13"}
+  DBE_N:
+    desc: "DATA BUFFER ENABLE inverted (Q/ of E3 flip-flop 1): input I of F1"
+    pins:
+      - {pin: E3-3, how: meter, ref: "2026-12-04, sweep from E3-3: the driver"}
+      - {pin: F1-6, how: meter, ref: "2026-12-04"}
+  C3_A11:
+    desc: "upper address bit of the RAM C3 (pin 12) = F3 gate 3 = NOR(F5_Q2_N, DBE) = fetch flag . not DBE: 1 = microcode area, 0 = data buffer"
+    pins:
+      - {pin: F3-10, how: meter, ref: "2026-12-04, sweep from C3-12: the driver"}
+      - {pin: C3-12, how: meter, ref: "2026-12-04"}
+  C3_A10:
+    desc: "second address bit of the RAM C3 (pin 13) = F1 = not(DBE . BYA7 + BANK1 . F5_Q2 . DBE_N + F5_Q2_N . BYA7): in the microcode area the bank (bank 0 = 1, bank 1 = 0), in the data buffer byte address bit 7 inverted"
+    pins:
+      - {pin: F1-8,  how: meter, ref: "2026-12-04, sweep from C3-13: the driver"}
+      - {pin: C3-13, how: meter, ref: "2026-12-04"}
+  BUSY_N:
+    desc: "Q/ of the START flip-flop (E3-14) = F4-1: F4 gate 1 = idle . C5_Q2 . not reset. (The sweep of 2026-12-03 that found F4-1 floating was a bad contact.) The factory cut trace between E3 and E4 once joined this pin to E5-11 (user's observation)"
+    pins:
+      - {pin: E3-14, how: meter, ref: "2026-12-04, sweep from E3-14: the driver"}
+      - {pin: F4-1,  how: meter, ref: "2026-12-04, confirmed by a direct beep: solid"}
+  H2_QA:
+    desc: "H2 QA: data port read bit 7 (G2-8), and at the register clock word bit 6: D of E4 flip-flop 1 (E4_Q1, which runs F5 flip-flop 1)"
+    pins:
+      - {pin: H2-3, how: meter, ref: "2026-12-04, sweep from H2-3: the driver"}
+      - {pin: G2-8, how: meter, ref: "2026-12-04; data port bit 7 on drawing sheet 2"}
+      - {pin: E4-4, how: meter, ref: "2026-12-04"}
+  H2_QB:
+    desc: "H2 QB: data port read bit 6 (G2-6), and at the register clock word bit 5: D of E4 flip-flop 2, the READ GATE (RG/ = E4-6)"
+    pins:
+      - {pin: H2-4, how: meter, ref: "2026-12-04, sweep from H2-4: the driver"}
+      - {pin: G2-6, how: meter, ref: "2026-12-04; data port bit 6 on drawing sheet 2"}
+      - {pin: E4-5, how: meter, ref: "2026-12-04"}
+  H2_QC:
+    desc: "H2 QC: data port read bit 5 (G2-4), and at the register clock word bit 4: D of E4 flip-flop 3, the WRITE GATE (WG/ = E4-11). On the scope it toggles at the bit rate and is sampled once per word (2026-11-27)"
+    pins:
+      - {pin: H2-5, how: meter, ref: "2026-12-04, sweep from H2-5: the driver"}
+      - {pin: G2-4, how: meter, ref: "2026-12-04; data port bit 5 on drawing sheet 2"}
+      - {pin: E4-12, how: meter, ref: "2026-12-04"}
+  H2_QD:
+    desc: "H2 QD: data port read bit 4 (G2-2), and at the register clock word bit 3: D of H3 flip-flop 3 = select C of the function decoder H4"
+    pins:
+      - {pin: H2-6, how: meter, ref: "2026-12-04, sweep from H2-6: the driver"}
+      - {pin: G2-2, how: meter, ref: "2026-12-04; data port bit 4 on drawing sheet 2"}
+      - {pin: H3-12, how: meter, ref: "2026-12-04"}
+  H2_QE:
+    desc: "H2 QE: data port read bit 3 (G2-17), and at the register clock word bit 2: D of H3 flip-flop 4 = select B of H4"
+    pins:
+      - {pin: H2-10, how: meter, ref: "2026-12-04, sweep from H2-10: the driver"}
+      - {pin: G2-17, how: meter, ref: "2026-12-04; data port bit 3 on drawing sheet 2"}
+      - {pin: H3-13, how: meter, ref: "2026-12-04"}
+  H2_QF:
+    desc: "H2 QF: data port read bit 2 (G2-15), and at the register clock word bit 1: D of H3 flip-flop 2 = select A of H4"
+    pins:
+      - {pin: H2-11, how: meter, ref: "2026-12-04, sweep from H2-11: the driver"}
+      - {pin: G2-15, how: meter, ref: "2026-12-04; data port bit 2 on drawing sheet 2"}
+      - {pin: H3-5, how: meter, ref: "2026-12-04"}
+  H2_QG:
+    desc: "H2 QG: data port read bit 1 (G2-13), and at the register clock word bit 0: D of H3 flip-flop 1 = enable G1 of H4"
+    pins:
+      - {pin: H2-12, how: meter, ref: "2026-12-04, sweep from H2-12: the driver"}
+      - {pin: G2-13, how: meter, ref: "2026-12-04; data port bit 1 on drawing sheet 2"}
+      - {pin: H3-4, how: meter, ref: "2026-12-04"}
+  H2_QH:
+    desc: "H2 QH: data port read bit 0 (G2-11) only. At the register clock it holds the previous word's bit 7, which nothing uses: bit 7 is taken straight from the RAM output by B3 gate 3"
+    pins:
+      - {pin: H2-13, how: meter, ref: "2026-12-04, sweep from H2-13: the driver"}
+      - {pin: G2-11, how: meter, ref: "2026-12-04; data port bit 0 on drawing sheet 2"}
+  RG:
+    desc: "READ GATE, high = read: Q of E4 flip-flop 2 (word bit 5). To H1 (pins 4 and 9: the selector of G5's input and B1's select) and B5-10"
+    pins:
+      - {pin: E4-7,  how: meter, ref: "2026-12-04, sweep from E4-7: the driver"}
+      - {pin: H1-4,  how: meter, ref: "2026-12-04"}
+      - {pin: H1-9,  how: meter, ref: "2026-12-04"}
+      - {pin: B5-10, how: meter, ref: "2026-12-04, sweep from H1-4"}
+  E4_Q1_N:
+    desc: "Q/ of E4 flip-flop 1 (word bit 6 inverted): the free input of the pulse shaper's gate 2 (G3-4), which lets the G3 loop run. Bit 6 is 0 only in the end word 0Fh, after a reset (E4 cleared) and in the garbage word of a blip, when the scope saw the loop start"
+    pins:
+      - {pin: E4-3, how: meter, ref: "2026-12-04, sweep from E4-3: the driver"}
+      - {pin: G3-4, how: meter, ref: "2026-12-04"}
+  F2_3:
+    desc: "F2 gate 1 output = WDATA_N xor H5_QH: the write data xor the check register's output. To H1-13: the 74LS51 passes it, inverted, to G5's serial input while the read gate is off"
+    pins:
+      - {pin: F2-3,  how: meter, ref: "2026-12-04, sweep from H1-13: the driver"}
+      - {pin: H1-13, how: meter, ref: "2026-12-04"}
+  H5_QH:
+    desc: "output of the 16-stage shift register G5 + H5 (H5 QH): the write data gate G4 (term E.F, writes it out during the check word 5Dh) and both XOR gates of F2: F2-4 (with RDATA/, read check) and F2-2 (with WDATA/, write accumulation). The serial output of the check register seen on the scope at F2-4 on 2026-11-28"
+    pins:
+      - {pin: H5-13, how: meter, ref: "2026-12-04, sweep from H5-13: the driver"}
+      - {pin: G4-2,  how: meter, ref: "2026-12-04, sweeps from G4-2, F2-4, H5-13"}
+      - {pin: F2-2,  how: meter, ref: "2026-12-04"}
+      - {pin: F2-4,  how: meter, ref: "2026-12-04, sweep from F2-4"}
+  G5_QH:
+    desc: "G5 QH = both serial inputs of H5: G5 and H5 form one 16-stage shift register"
+    pins:
+      - {pin: G5-13, how: meter, ref: "2026-12-04, sweeps from G5-13 and H5-1: the driver"}
+      - {pin: H5-1,  how: meter, ref: "2026-12-04"}
+      - {pin: H5-2,  how: meter, ref: "2026-12-04"}
+  H4_Y5:
+    desc: "H4 Y5 inverted by C4 (C4-3 to C4-4): function B, write the field mark. Inputs H and I of G4: the field mark pattern is bit 2 of the bit counter"
+    pins:
+      - {pin: C4-4, how: meter, ref: "2026-12-04, sweep from G4-5: the driver"}
+      - {pin: G4-5, how: meter, ref: "2026-12-04"}
+      - {pin: G4-6, how: meter, ref: "2026-12-04, sweep from G4-6"}
+  H4_Y6:
+    desc: "H4 Y6 inverted by C4 (C4-5 to C4-6): function D, sync / data / check. Input F of G4"
+    pins:
+      - {pin: C4-6, how: meter, ref: "2026-12-04, sweep from G4-3: the driver"}
+      - {pin: G4-3, how: meter, ref: "2026-12-04"}
+  B5_8:
+    desc: "RAM write allowed, low active: B5 gate 1 (74LS51) = not(C5_Q2_N . CPU_WRITE + F5_Q2_N . RG). Writes happen when the CPU side is selected (C5 FF2 clear) and its last data-port access was a write, or during a repeat word with the read gate on (data from the disk into the buffer). To B4-4, the RAM write-pulse gate"
+    pins:
+      - {pin: B5-8, how: meter, ref: "2026-12-04, sweep from B5-8: the driver"}
+      - {pin: B4-4, how: meter, ref: "2026-12-04"}
+  CPU_WRITE:
+    desc: "direction latch, high = the CPU's last data-port access was a write: B3 gates 1 and 2 are a cross-coupled NAND latch, set by DFW/ (B3-5), reset by DFR/ (B3-1). B3-6 = NAND(B3_12, B3_12, DFW/). To B5-13 (RAM write allowed)"
+    pins:
+      - {pin: B3-6,  how: meter, ref: "2026-12-04, sweeps from B3-2 and B5-13: the driver"}
+      - {pin: B3-2,  how: meter, ref: "2026-12-04"}
+      - {pin: B3-13, how: meter, ref: "2026-12-04"}
+      - {pin: B5-13, how: meter, ref: "2026-12-04"}
+  B3_12:
+    desc: "the other side of the direction latch: B3-12 = NAND(DFR/, CPU_WRITE, CPU_WRITE), to both other inputs of B3 gate 2"
+    pins:
+      - {pin: B3-12, how: meter, ref: "2026-12-04, sweep from B3-3: the driver"}
+      - {pin: B3-3,  how: meter, ref: "2026-12-04"}
+      - {pin: B3-4,  how: meter, ref: "2026-12-04"}
+  C5_CLK1:
+    desc: "clock of C5 flip-flop 1 = not(A2_8): low during any data-port access (read or write), rising at its end. With J grounded and K/ grounded, that edge clears the flip-flop; F4_12 presets it"
+    pins:
+      - {pin: C4-8, how: meter, ref: "2026-12-04, sweep from C5-4: the driver"}
+      - {pin: C5-4, how: meter, ref: "2026-12-04"}
+  C5_CLR:
+    desc: "clears of both C5 flip-flops (C5-1, C5-15), pulled up to +5 V by R4: never driven, so neither flip-flop is ever cleared (recorded on 2026-12-02 and 12-04 as strapped to +5 V; the 1 k between was found 2026-12-05)"
+    pins:
+      - {pin: C5-15, how: meter, ref: "2026-12-05, sweep from R4"}
+      - {pin: R4-1,  how: meter, ref: "2026-12-05"}
+      - {pin: C5-1,  how: meter, ref: "2026-12-05: beeps to C5-15"}
+  A2_8:
+    desc: "A2 gate 3 = NAND(DFR/, DFW/): high during any data-port access, read or write. Inverted by C4 into the clock of C5 flip-flop 1"
+    pins:
+      - {pin: A2-8, how: meter, ref: "2026-12-05, sweep from A2-8: the driver"}
+      - {pin: C4-9, how: meter, ref: "2026-12-05"}
+  A2_3:
+    desc: "sector latch, A2 gates 1 and 2 (cross-coupled NANDs): A2-3 = NAND(RST_N, A2_6). Reset side: high after the internal reset. Goes nowhere else"
+    pins:
+      - {pin: A2-3, how: meter, ref: "2026-12-05, sweep from A2-3: the driver"}
+      - {pin: A2-4, how: meter, ref: "2026-12-05"}
+  A2_6:
+    desc: "SECST, sector latch, set side: A2-6 = NAND(A2_3, SECT_N), high after a sector pulse until the next internal reset. Status bit 5, SECTOR (G1-4), as on the drawing"
+    pins:
+      - {pin: A2-6, how: meter, ref: "2026-12-05, sweep from A2-6: the driver"}
+      - {pin: A2-2, how: meter, ref: "2026-12-05"}
+      - {pin: G1-4, how: meter, ref: "2026-12-05, sweep from G1-4 (a first sweep on the wrong pin had found G2-5)"}
+  H2_CLK:
+    desc: "clock of the 74LS164 at H2 = ENABLE inverted OR bit clock: H2 shifts only while the sequencer is not waiting"
+    pins:
+      - {pin: B4-8, how: meter, ref: "2026-12-02, sweep from B4-8: the driver"}
+      - {pin: H2-8, how: meter, ref: "2026-12-02"}
+
+# Pins whose function is known although their net is not traced. They stay in
+# the untraced list; the note is printed beside them.
+pin_notes:
+
+# Pins swept with the meter over the whole board with no beep: nothing is
+# connected to them. They leave the untraced list and get a no-connect cross
+# in the schematic.
+no_connect:
+  - {pin: F5-7, ref: "2026-12-02: Q/ of F5 flip-flop 1, unused"}
+  - {pin: D3-7, ref: "2026-12-02: Q/ of the compare-error flip-flop, unused"}
+  - {pin: D3-9, ref: "2026-12-02: Q/ of D3 flip-flop 2, unused"}
+  - {pin: E3-6, ref: "2026-12-04: Q/ of the BANK1 flip-flop, unused"}
+  - {pin: E3-11, ref: "2026-12-04: Q/ of the COMPARE BUFFER ENABLE flip-flop, unused"}
+  - {pin: B2-15, ref: "2026-12-03: ripple carry of the bit counter, unused"}
+  - {pin: B2-11, ref: "2026-12-03: QD of the bit counter, unused"}
+  - {pin: H1-11, ref: "2026-12-04: nothing on it (an unused input of a 74LS51 AND, floating high)"}
+  - {pin: H1-12, ref: "2026-12-04: nothing on it (as H1-11)"}
+  - {pin: E4-13, ref: "2026-12-04: D of E4 flip-flop 4, nothing on it; the flip-flop is unused"}
+  - {pin: E4-15, ref: "2026-12-04: Q of E4 flip-flop 4, unused"}
+  - {pin: E4-14, ref: "2026-12-04: Q/ of E4 flip-flop 4, unused"}
+  - {pin: E4-10, ref: "2026-12-04: Q of E4 flip-flop 3 (WRITE GATE high active), unused"}
+  - {pin: H5-3, ref: "2026-12-04: H5 QA, unused (only QH of H5 is used)"}
+  - {pin: H5-4, ref: "2026-12-04: H5 QB, unused"}
+  - {pin: H5-5, ref: "2026-12-04: H5 QC, unused"}
+  - {pin: H5-6, ref: "2026-12-04: H5 QD, unused"}
+  - {pin: H5-10, ref: "2026-12-04: H5 QE, unused"}
+  - {pin: H5-11, ref: "2026-12-04: H5 QF, unused"}
+  - {pin: H5-12, ref: "2026-12-04: H5 QG, unused"}
+  - {pin: G5-6, ref: "2026-12-04: G5 QD, unused (QA to QC feed the mark detector, QH goes on to H5)"}
+  - {pin: G5-10, ref: "2026-12-04: G5 QE, unused"}
+  - {pin: G5-11, ref: "2026-12-04: G5 QF, unused"}
+  - {pin: G5-12, ref: "2026-12-04: G5 QG, unused"}
+  - {pin: B5-11, ref: "2026-12-04: nothing on it (spare input of a 74LS51 AND, floating high)"}
+  - {pin: B5-12, ref: "2026-12-04: nothing on it (as B5-11)"}
+  - {pin: C5-7, ref: "2026-12-04: Q/ of C5 flip-flop 1, unused"}
+  - {pin: B4-11, ref: "2026-12-05: B4 gate 4 unused (output)"}
+  - {pin: B4-12, ref: "2026-12-05: B4 gate 4 unused, input floating"}
+  - {pin: B4-13, ref: "2026-12-05: B4 gate 4 unused, input floating"}
+  - {pin: E2-9, ref: "2026-12-05: QH of E2 unused (only QH/, E2-7, is used)"}
+  - {pin: E2-10, ref: "2026-12-05: serial input of E2 floating (reads high)"}
+  - {pin: D4-4, ref: "2026-12-05: output of D4 inverter 2 unused; its input D4-3 is on RDATA_N, so the gate is only a load on the read data"}
+  - {pin: A5-6, ref: "2026-12-05: Q/ of A5 flip-flop 1 (INDST), unused"}
+  - {pin: D3-5, ref: "2026-12-05: preset/ of the compare-error flip-flop floating (reads high, inactive)"}
+  - {pin: D3-11, ref: "2026-12-05: preset/ of the check-error flip-flop floating (reads high, inactive)"}
+  - {pin: H3-3, ref: "2026-12-05: Q/ of H3 flip-flop 1, unused"}
+  - {pin: H3-6, ref: "2026-12-05: Q/ of H3 flip-flop 2, unused"}
+  - {pin: H3-11, ref: "2026-12-05: Q/ of H3 flip-flop 3, unused"}
+  - {pin: H3-14, ref: "2026-12-05: Q/ of H3 flip-flop 4, unused"}
+  - {pin: E5-4, ref: "2026-12-05: read BASE+7, unused port"}
+  - {pin: E5-6, ref: "2026-12-05: read BASE+5, unused port"}
+  - {pin: E5-12, ref: "2026-12-05: write BASE+7, unused port"}
+  - {pin: C1-3, ref: "2026-12-05: INT, to interrupt jumper via A only; no jumper fitted, nothing beyond"}
+  - {pin: C1-6, ref: "2026-12-05: SEEK END interrupt, to jumper via B only; no jumper fitted, nothing beyond"}
+  - {pin: P1-4, ref: "2026-12-05: VI0/, nothing on it (no interrupt jumper fitted)"}
+  - {pin: P1-5, ref: "2026-12-05: VI1/, nothing on it (no interrupt jumper fitted)"}
+  - {pin: P1-6, ref: "2026-12-05: VI2/, nothing on it (no interrupt jumper fitted)"}
+  - {pin: P1-7, ref: "2026-12-05: VI3/, nothing on it (no interrupt jumper fitted)"}
+  - {pin: P1-8, ref: "2026-12-05: VI4/, nothing on it (no interrupt jumper fitted)"}
+  - {pin: P1-9, ref: "2026-12-05: VI5/, nothing on it (no interrupt jumper fitted)"}
+  - {pin: P1-10, ref: "2026-12-05: VI6/, nothing on it (no interrupt jumper fitted)"}
+  - {pin: P1-11, ref: "2026-12-05: VI7/, nothing on it (no interrupt jumper fitted)"}
+  - {pin: F5-5, ref: "2026-12-02: preset/ of F5 flip-flop 1 is left floating: no beep anywhere, 3 Mohm to +5 V, open to ground"}
+
+# Pairs the meter showed are NOT connected. The checker fails if a later edit
+# puts both sides on one net.
+not_connected:
+  - {a: BITCLK, b: [B1-1, B1-2, B1-3, B1-4, B1-5, B1-6, B1-7, B1-9, B1-10, B1-11, B1-12, B1-13, B1-14, B1-15], ref: "2026-11-30 n28: B4-2 beeps to no pin of B1"}
+  - {a: BITCLK, b: [C1-3, C1-6, C1-8, C1-11], ref: "2026-11-30 n28"}
+  - {a: BITCLK, b: [G4-8], ref: "2026-11-30 n28: G5-8 does not beep to G4-8"}
+  - {a: BITCLK, b: [G3-11, G3-8], ref: "2026-11-28 / 2026-11-30 n26, n28"}
+  - {a: REGCLK, b: [E3-9], ref: "2026-11-27 n25"}
+  - {a: RDATA_N, b: [F2-4], ref: "2026-11-28 n26: ribbon pin 17 is F2-5, not F2-4"}

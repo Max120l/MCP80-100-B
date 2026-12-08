@@ -22,9 +22,9 @@ floppy formatters were modified by Jim Yates of MCP Computer Products in
 | Boot ROM | Dumped (4 identical reads), fully disassembled, listing reassembles byte-for-byte |
 | Replacement monitor (MCPMON 2.0) | **Running on the machine** (burned to a 2732, doubled image) |
 | 8" floppy | **Reads and writes**: Shugart SA850 on MCP's FD1793 card, 361 rpm. FDTEST formats, writes and verifies single density; data also cross-checked with a Greaseweazle. Old double-density disks need erasing before formatting |
-| MiniScribe hard disk | MiniScribe 4020: **working again** with a replacement firmware EPROM (bitsavers image, same board); **the original system boots from it** (MCPMON `L`). **Imaged** (2026-10-12, read twice through the machine's own controller with HDIMAGE): 377 files on A: and 211 on B:, all complete. Retired to the shelf, and not to go back on the XCOMP until its write-gate blips are fixed ([disk/](disk/README.md#faults-found-2026-10-13-to-16-with-the-emulator)) |
-| Hard disk emulator | **The MCP boots the 1982 system from an EBAZ4205 FPGA board** emulating the MiniScribe (2026-10-16), the whole disk synthesised from the image ([disk/emulator-target.md](disk/emulator-target.md)) |
-| XCOMP ST/S controller | Track format fully known (gray-mark hard sectoring, XOR check bytes). Gray-mark timer drift found and fixed; two data-board faults open: a lost last check bit, and 1.6 µs write-gate blips that damage a real drive's headers ([disk/xcomp_troubleshooting.md](disk/xcomp_troubleshooting.md)) |
+| MiniScribe hard disk | MiniScribe 4020: **working again** with a replacement firmware EPROM (bitsavers image, same board); **the original system boots from it** (MCPMON `L`). **Imaged** (2026-10-12, read twice through the machine's own controller with HDIMAGE): 377 files on A: and 211 on B:, all complete. Retired to the shelf. It was kept off the XCOMP while the controller's write-gate blips were hunted (fixed 2026-12-06) and hasn't been reconnected yet ([xcomp/](xcomp/README.md)) |
+| Hard disk emulator | **The MCP boots the 1982 system from an EBAZ4205 FPGA board** emulating the MiniScribe (2026-10-16), the whole disk synthesised from the image. It was also the test instrument for the controller's fault hunt ([disk/emulator-target.md](disk/emulator-target.md)) |
+| XCOMP ST/S controller | Track format fully known (gray-mark hard sectoring, XOR check bytes). **All three faults fixed**: the drifted gray-mark timer re-centred (2026-10-16); the lost last check bit and the 1.6 µs write-gate blips that damaged the MiniScribe's headers both came from a dead capacitor at the data board's 5 V regulator, replaced 2026-12-06. Since then 248,000 reads and 31,935 write/read passes without an error, all on the emulator. The data board, which the vendor's schematic draws as an empty box, is traced pin by pin: netlist and KiCad schematic ([xcomp/](xcomp/README.md)) |
 | First power-up with cards | **Works** (CPU + memory card only): monitor prompt at 9600 baud |
 | CP/M 2.2 | Bootable 8" disk built (60K, own BIOS); runs on the real machine from the SA850: boots with MCPMON's `B`; DIR, STAT, SAVE, PIP with verify and FDTEST all work. XM (XMODEM on port B) moves files both ways; Planetfall runs on the VT52 (Vezza, patched for a real VT52) |
 
@@ -58,7 +58,8 @@ back. The firmware's power-up sequence, I/O map and LED error codes are in
 | [hardware/power-supply.md](hardware/power-supply.md) | PSU caps, reforming, rail measurements, load test |
 | [rom/](rom/README.md) | ROM image, annotated disassembly, monitor reference |
 | [rom/mcpmon/](rom/mcpmon/README.md) | MCPMON 2.0 replacement monitor, simulator, tests |
-| [disk/](disk/README.md) | MiniScribe 4020 and its firmware, XCOMP ST/S controller and its track format, the original system, the image and what's on it; [xcomp_troubleshooting.md](disk/xcomp_troubleshooting.md): the controller's faults, with scope captures and schematic excerpts; [emulator-target.md](disk/emulator-target.md): the MFM emulator target and its status; [original-system/](disk/original-system/README.md): the system's own sources from the disk (XCOMP's MiniScribe software, MCP's floppy BIOS and formatters) |
+| [disk/](disk/README.md) | MiniScribe 4020 and its firmware, XCOMP ST/S controller and its track format, the original system, the image and what's on it; [xcomp_troubleshooting.md](disk/xcomp_troubleshooting.md): the first write-up of the controller's faults (2026-10-16, superseded by [xcomp/](xcomp/README.md)); [emulator-target.md](disk/emulator-target.md): the MFM emulator target and its status; [original-system/](disk/original-system/README.md): the system's own sources from the disk (XCOMP's MiniScribe software, MCP's floppy BIOS and formatters) |
+| [xcomp/](xcomp/README.md) | The XCOMP ST/S controller on its own: both boards, the ports, the microcode word format and the track format, the fault hunt from October to December 2026 with its wrong turns, the open questions, and the data board's netlist with a KiCad schematic generated from it ([data_board/](xcomp/data_board/README.md)) |
 | [photos/](photos/README.md) | Photos with captions |
 | [cpm/](cpm/README.md) | CP/M 2.2 for the MCP: BIOS, boot sector, XM (XMODEM on port B), disk image build, simulator tests |
 | [docs/](docs/README.md) | Datasheets and reference links |
@@ -74,20 +75,26 @@ back. The firmware's power-up sequence, I/O map and LED error codes are in
 - Third-party software and scans, which are linked instead: Vezza
   (Z-machine interpreter, GPL), Infocom story files, RunCPM, the MiniScribe
   firmware image (bitsavers), the XCOMP ST/S manual and schematic (a few
-  small excerpts of the schematic are in disk/xcomp_troubleshooting/), chip
+  small excerpts of the schematic are in disk/xcomp_troubleshooting/ and
+  xcomp/images/), chip
   manuals, Digital Research's sample BIOS sources. See [docs/](docs/README.md), [disk/](disk/README.md) and
   [cpm/](cpm/README.md) for where they are.
 - The emulator project (EBAZ4205 gateware, firmware and tools) and its
-  track store, which is built from the private image.
+  track store, which is built from the private image. BLIPTEST, the Z80
+  exerciser of the controller's fault hunt, is still with it too.
+- The flux captures, console logs and scope videos behind the numbers in
+  xcomp/.
 - Build outputs: `python3 cpm/build.py` makes the CP/M disk image
   (`cpm/out/mcpcpm22.img`), fetching z80pack's CP/M 2.2 system files.
 
 ## License
 
 - **Code** written for this project (MCPMON, HDIMAGE and the other tools,
-  the CP/M BIOS, boot sector and XM, the simulators and test suites):
+  the CP/M BIOS, boot sector and XM, the simulators and test suites, the
+  netlist checker and schematic generator in `xcomp/data_board/`):
   [MIT](LICENSE).
-- **Documentation, photos, scope captures and plots**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Documentation, photos, scope captures and plots**, and the XCOMP data
+  board's netlist and the schematic drawn from it: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Not covered, third-party material** kept here for preservation and
   reference, which belongs to its owners:
   - MCP's boot ROM image and the code it contains as reproduced in its
@@ -96,7 +103,8 @@ back. The firmware's power-up sequence, I/O map and LED error codes are in
   - the original system software in `disk/original-system/` (XCOMP's
     MiniScribe software, MCP Computer Products' floppy software, and
     FORMAT.ASM's earlier authors);
-  - the XCOMP schematic excerpts in `disk/xcomp_troubleshooting/schematic_*.png`;
+  - the XCOMP schematic excerpts in `disk/xcomp_troubleshooting/schematic_*.png`
+    and `xcomp/images/schematic_*.png`;
   - the OKI MSM2716AS datasheet in `docs/`.
 
 ## Tools needed
@@ -113,9 +121,13 @@ XMODEM terminal) for the real machine.
   inside. Never short them.
 - Keep the MiniScribe disconnected during any experiment that could issue a
   write or format command to the hard disk controller.
-- Don't connect the MiniScribe (or any real drive) to the XCOMP controller
-  at all until its write-gate blips are fixed or blocked: they happen on
-  reads too and overwrite header bits.
+- The XCOMP controller pulsed WRITE GATE during reads and overwrote header
+  bits on the MiniScribe. The cause, a dead capacitor at the data board's
+  regulator, is fixed since 2026-12-06 and the controller has run clean on
+  the emulator since. Before the MiniScribe (or any real drive) goes back on
+  it: both boards' 5 V rails on a scope, and WRITE GATE watched during pure
+  reads ([xcomp/troubleshooting.md](xcomp/troubleshooting.md), last two
+  sections).
 - Don't use the monitor's `B`, `A` or `L` commands until the drives are meant
   to be in use. `B` and `A` may hang waiting on the floppy controller.
 - Don't read port FCh by hand: it's the floppy card's wait port and can

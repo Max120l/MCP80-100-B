@@ -6,7 +6,9 @@
 
 Linked, not copied (third-party scans):
 
-- XCOMP ST/S Users Manual and schematic: see [../disk/README.md](../disk/README.md)
+- XCOMP ST/S Users Manual and schematic: see [../disk/README.md](../disk/README.md).
+  The schematic covers the interface board only; the data board is traced
+  in [../xcomp/data_board/](../xcomp/data_board/README.md)
 - [MiniScribe 4020 brochure](https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/miniscribe/brochures/Miniscribe_4020_Brochure.pdf) (bitsavers)
 - [Shugart SA850/851 OEM manual (1980)](https://retrocmp.de/fdd/shugart/851/SA850_851_Bi_OEM_Manual_1980.pdf) (retrocmp.de): the 8" drive
 - [Shugart SA800 OEM manual](https://hxc2001.com/download/datasheet/floppy/thirdparty/Shugart_Associates/shugart%20SA800%20Floppy%20OEM%20Manual.pdf) (hxc2001): same 50-pin interface

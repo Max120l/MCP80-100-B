@@ -43,7 +43,8 @@
       unreadable rest is A:'s damaged directory sectors and free space
 - [ ] Optional: the drive on a bench supply with a scope on INDEX and
       +12 V while reading, to pin down the READY dropouts (LED 0111). Not
-      through the XCOMP as it stands (write-gate blips)
+      through the XCOMP before its supply rails have been checked on the
+      scope (its write-gate blips are fixed since 2026-12-06)
 - [x] MFM (ST-506) target for the EBAZ4205 ESDI emulator: the track format
       from the controller's own writes, then the whole disk synthesised
       from the image. **The MCP boots and runs the 1982 system from it**
@@ -52,11 +53,26 @@
       emulator's next board revision in host mode, no XCOMP
 - [x] XCOMP gray-mark timer G4 drifted (~560 ns): re-centred to 500 ns,
       read errors and misplaced writes gone (2026-10-16)
-- [ ] XCOMP data board: find and fix the 1.6 µs write-gate blips at the
-      start of operations (scope WG, P2-13), or block WRITE GATE for
-      read-only work. **No real drive on the XCOMP until then**
-- [ ] XCOMP data board: the lost last check bit (5–8 % of data writes, a
-      race between two clocks)
+- [x] XCOMP data board: the 1.6 µs write-gate blips (just after a header
+      mark, during reads). Found 2026-12-06: the input capacitor of the
+      board's 7805 was dead and the regulator oscillated at 1.36 MHz; a
+      runt on the register clock half-loaded the function register.
+      Capacitor replaced, both boards recapped: 248,000 reads without an
+      event ([xcomp/troubleshooting.md](xcomp/troubleshooting.md))
+- [x] XCOMP data board: the lost last check bit (5–8 % of data writes):
+      gone with the same repair, 0 in 12,375 writes (2026-12-07)
+- [x] XCOMP data board traced: every pin on a net or known unconnected
+      (2026-12-05); netlist and KiCad schematic in
+      [xcomp/data_board/](xcomp/data_board/README.md)
+- [x] MSRDT2 (the vendor's write/read test) against the emulator: 31,935
+      passes, every counter zero (2026-12-07), after a recorder bug in the
+      emulator was found with a flux capture and fixed
+- [ ] XCOMP: both boards' 5 V rails on the scope with the new capacitors,
+      and the gray-mark timer's pulse measured again. Then decide whether
+      the MiniScribe goes back on it
+- [ ] XCOMP: where the write clock's 55–60 ns slide comes from (about one
+      write in 43, in the first bit cells of the sync; harmless on a drive)
+- [ ] BLIPTEST, the controller exerciser of the fault hunt, into tools/
 - [ ] Watch for the write clock at 3/4 rate (seen once): scope 2XCLK/XCLK
       if it recurs
 - [x] Serial port B working: null modem to the PC, now 19200 baud. VT52 is
@@ -118,13 +134,17 @@
   monitor should run with only the CPU card installed.
 - Does the memory card have bank-select logic (the chips and header at the
   top)? Was the "128K" in the CP/M list a two-card configuration?
-- Microcode word format of the XCOMP controller (not in the schematic,
-  which draws the data board as a black box). Table A is 74 bytes but
-  starts at D7h, so the buffer address must wrap or the control store is
-  larger than 256 bytes.
-- Why the MiniScribe image had few data check errors when the controller
-  loses a last bit in 5–8 % of writes on the emulator: did the race appear
-  recently, or did the real drive's timing avoid it?
+- Answered: the microcode word format of the XCOMP controller, worked out
+  from the routines and confirmed by the word register's wiring
+  ([xcomp/format_and_programming.md](xcomp/format_and_programming.md)).
+  Each bank holds 128 words and 80h–FFh are the same words as 00h–7Fh, so
+  table A, loaded at D7h, starts at word 57h and runs through the wrap.
+- Answered: why the MiniScribe image had few data check errors when the
+  controller lost a last bit in 5–8 % of writes on the emulator. The fault
+  went away with the regulator capacitor, so it was most likely as young as
+  that capacitor's failure.
+- More XCOMP questions, small and large:
+  [xcomp/OPEN_QUESTIONS.md](xcomp/OPEN_QUESTIONS.md).
 - What triggers the MiniScribe's READY dropouts while reading, when the
   spindle is steady at idle and the seek tests run clean?
 - What is the board with three TO-3 transistors next to the floppy?

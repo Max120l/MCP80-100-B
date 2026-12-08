@@ -160,9 +160,9 @@ the spare slot (the "sector 32" every unspared track answers to), so
 either that happened on these two tracks or the defects were too small to
 fail the test.
 
-The drive is retired: imaged, and **not to be connected to this XCOMP
-again** until the controller's write-gate blips are fixed (see the
-controller section).
+The drive is retired: imaged, and kept off this XCOMP while the
+controller's write-gate blips were hunted. They are fixed since 2026-12-06
+(see the controller section); the drive has not been reconnected yet.
 
 ## The original system on the drive (first boot 2026-10-11)
 
@@ -248,9 +248,10 @@ system hit in `DIR`. The ID fields were written once, at the 1982 format;
 the directory's data fields are rewritten on every file close. HDIMAGE's
 `F` hunts for those sectors under every one-bit and one-byte variant of
 their ID ([tools/hdimage](../tools/hdimage/README.md)). What damaged them
-was found later, with the emulator: the XCOMP pulses WRITE GATE for 1.6 µs
-at the start of operations, reads included, and the pulse lands inside a
-header (see the controller section). The directory tracks are read most.
+was found later, with the emulator: the XCOMP pulsed WRITE GATE for 1.6 µs
+just after a header mark during reads, so the pulse landed inside a header
+(see the controller section; fixed 2026-12-06). The directory tracks are
+read most.
 
 ## The image (2026-10-12)
 
@@ -286,10 +287,10 @@ README).
 bad cold in the morning, 25 warm, 24 cold again in the evening), so they
 are not to be hammered any more: the flux-level read is the only tool
 left for them. The controller explains most of that (found 2026-10-13 to
-16 with the emulator, [xcomp_troubleshooting.md](xcomp_troubleshooting.md)):
+16 with the emulator, [../xcomp/troubleshooting.md](../xcomp/troubleshooting.md)):
 its gray-mark timer had drifted, which made reads fail more often warm,
-and its write-gate blips overwrite a few header bits wherever the head
-is, so the rise from 14 to 24 cold during the day was most likely the
+and its write-gate blips overwrote a few header bits wherever the head
+was, so the rise from 14 to 24 cold during the day was most likely the
 imaging itself. READY dropouts (LED code 0111, speed lock lost; now and then
 a full spin-down and restart) happen while *reading*: the spindle measures
 3601 rpm, 16.66–16.68 ms, with no drop at idle, cold or after three hours,
@@ -297,8 +298,8 @@ and the seek tests (`T 2`–`T 5`, far more stepping than imaging) run clean.
 Suspects: the index sensor or its line picking up noise from the read
 electronics, or a supply dip under read load (the +12 V feeds the read
 preamp). Test: reading on a bench supply with a scope on INDEX and +12 V,
-but only with a host that can't blip the write gate (not this XCOMP as it
-stands). Until then the drive is retired to the shelf, waiting for a raw
+but only with a host that can't blip the write gate (this XCOMP did until
+its repair of 2026-12-06). Until then the drive is retired to the shelf, waiting for a raw
 read by the emulator board in host mode (driving the drive itself, no
 XCOMP); the MCP now runs the 1982 system from the
 [emulator](emulator-target.md) instead.
@@ -326,26 +327,39 @@ Not an MCP design: it's the **XCOMP ST/S** two-board ST-506 controller
 - The two boards are joined by a ribbon cable; the drive's 34-pin and 20-pin
   cables plug into the interface board.
 
-> **Don't connect a real drive to this controller** until its write-gate
-> blips are fixed or blocked. At the start of many operations, reads
-> included, it raises WRITE GATE for about 1.6 µs and writes a few flux
-> transitions, which on a drive overwrites header bits under the head. The
-> emulator undoes them; a disk can't. Where to start, and how to block the
-> line for read-only work: [xcomp_troubleshooting.md](xcomp_troubleshooting.md).
+The controller has its own folder, [../xcomp/](../xcomp/README.md): both
+boards chip by chip, the ports, the microcode word format, the fault hunt
+day by day, and the data board's schematic, which the vendor never
+published and which was traced on this board.
 
-### Faults found (2026-10-13 to 16, with the emulator)
+> **This controller damaged its drive.** Until 2026-12-06 it raised WRITE
+> GATE for about 1.6 µs just after a header mark during reads (a few
+> times per boot when warm, up to one read in ten at its worst) and wrote
+> a few flux transitions, which on a drive overwrites header bits under
+> the head. The emulator undid them; a disk can't. The cause
+> was a dead capacitor at the data board's 5 V regulator. If you have one
+> of these controllers, look at its rails with a scope and at WRITE GATE
+> during pure reads before trusting it with a disk:
+> [../xcomp/troubleshooting.md](../xcomp/troubleshooting.md), last section.
+
+### Faults found (2026-10-13 to 12-07, with the emulator)
 
 The [EBAZ4205 emulator](emulator-target.md) recorded every bit the
 controller wrote and replayed it ideally timed, which made the controller
 the only variable. The full account, with the scope captures, plots and
-schematic excerpts, is in [xcomp_troubleshooting.md](xcomp_troubleshooting.md).
+schematic excerpts, is in
+[../xcomp/troubleshooting.md](../xcomp/troubleshooting.md) (the first
+write-up, of 2026-10-16: [xcomp_troubleshooting.md](xcomp_troubleshooting.md)).
 
 | Fault | Where | Effect | State |
 |---|---|---|---|
 | Gray-mark timer G4 (74LS123) drifted to ~560 ns; design 500 ns, and a mark is missed past ~600 | Interface board, G4 and its trimmer | First reads failing 4 % cold, 7–10 % warm; 0.6–2.9 % of writes landing in the wrong slot. Probably also why the MiniScribe read worse warm | **Fixed**: re-centred to ~500 ns; soft reads 9.5 % → 0.2 %, misplaced writes 2.6 % → 0 |
-| Last bit of a data field (bit 7 of the second check byte) written as 0 | Data board: race between two clock domains, depends on the gate-on to first-bit delay | 5–8 % of data writes read back with a check error until rewritten | Open; the emulator repairs it |
-| WRITE GATE blips, ~1.6 µs, 2–5 transitions, at operation start | Data board sequencer (WG on the inter-board cable, P2-13) | Overwrites header bits: the MiniScribe's dead directory headers | **Open, dangerous for a real drive**; the emulator undoes bursts under 6.4 µs |
+| Last bit of a data field (bit 7 of the second check byte) written as 0 | Data board; depended on the gate-on to first-bit delay | 5–8 % of data writes read back with a check error until rewritten | **Gone** with the supply repair of 2026-12-06: 0 in 12,375 writes |
+| WRITE GATE blips, ~1.6 µs, 2–5 transitions, just after a header mark during reads; about as often a read returned another sector's data with good status | Data board: the 7805's input capacitor was dead, the regulator oscillated at 1.36 MHz, and a runt on the register clock half-loaded the sequencer's function register | Overwrites header bits: the MiniScribe's dead directory headers. Rarely the gate stayed on for a sector or for half a second | **Fixed** 2026-12-06 with a new capacitor: 248,000 reads without an event |
 | Write clock at 3/4 rate (3.75 Mbit/s) until power-cycled | Oscillator or the 74LS161 divider (suspects) | Seen once, 2026-10-13 | Watch |
+
+With all three fixed, MSRDT2 ran 31,935 write/read passes on the emulator
+with every counter at zero (2026-12-07).
 
 The data cable's pin 10 measured open on the controller side (relevant to
 the emulator's cabling).
@@ -397,7 +411,7 @@ bits 7–3 (ON = 1), switch 7 must be ON, switch 6 unused. For 60h:
 
 Measured from the controller's own writes on the emulator, and confirmed by
 MSFMT.ASM ([original-system/](original-system/README.md)). Details in
-[xcomp_troubleshooting.md](xcomp_troubleshooting.md).
+[../xcomp/format_and_programming.md](../xcomp/format_and_programming.md).
 
 | | |
 |---|---|
@@ -445,8 +459,12 @@ Table B (64h = 01h → BANK1, write microcode, start D3h):
 Neither the manual nor the schematic documents the microcode word format
 (the schematic draws the data board as a black box). The shapes fit a
 sector: runs of 12 for sync fields, 4 for the header compare, 2 for check
-bytes. The track format this microcode produces is now known (above), but
-no off-the-shelf flux decoder knows it.
+bytes. The word format has since been worked out and confirmed on the
+board's wiring; each bank holds 128 words, so D7h is word 57h and the
+table runs through the wrap
+([../xcomp/format_and_programming.md](../xcomp/format_and_programming.md)).
+The track format this microcode produces is known too (above), but no
+off-the-shelf flux decoder knows it.
 
 ## Plan
 
@@ -460,15 +478,18 @@ synthesised from the image ([emulator-target.md](emulator-target.md)).
 
 Next:
 
-- The XCOMP's data board: find the write-gate blip (scope WG on the
-  inter-board cable, P2-13, at operation start) and the lost-last-bit race.
+- Done (2026-12-06): the XCOMP's write-gate blips and its lost last bit,
+  one dead regulator capacitor ([../xcomp/](../xcomp/README.md)). Left:
+  both boards' rails on the scope with the new capacitors.
 - A raw read of the MiniScribe for the damaged directory sectors, with the
   emulator's next board revision in host mode (no XCOMP). Alternative:
   David Gesswein's MFM reader/emulator (<https://pdp8online.com/mfm/>).
 
 If the drive is spun up again:
 
-- **Not on this XCOMP** (write-gate blips, above).
+- Not on this XCOMP before its rails have been checked on the scope and
+  WRITE GATE watched during reads (the blips, above, are fixed, but so far
+  proven only on the emulator).
 - Run it cold and on a bench supply, not the machine. The 4020 pulls up
   to 4.5 A on 12 V for about 5 s at spin-up, so the supply needs to deliver
   that without current-limiting. Tie its ground to the machine's ground

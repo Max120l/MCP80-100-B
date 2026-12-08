@@ -1,5 +1,15 @@
 # XCOMP ST/S hard disk controller: troubleshooting summary
 
+> **Superseded.** This is the state of 2026-10-16, kept as it was
+> published. The hunt went on until 2026-12-07 and ended differently from
+> what this page expects: faults 2 and 3, called hard faults of the data
+> board below, both came from a dead capacitor at the data board's 5 V
+> regulator and are gone since it was replaced. The blips also turned out
+> to come just after a header mark during reads, not "at the start of
+> operations". The current account, with the data board traced into a
+> schematic, is in [../xcomp/](../xcomp/README.md); the story is
+> [../xcomp/troubleshooting.md](../xcomp/troubleshooting.md).
+
 MCP 80/100 (S-100, CP/M 2.2) with an XCOMP ST/S controller (two boards) and a
 MiniScribe 4020 (480 cylinders x 4 heads x 32 sectors x 256 bytes, 3600 rpm).
 Work done 2026-10-12 to 2026-10-16, using an EBAZ4205-based ST-506 drive

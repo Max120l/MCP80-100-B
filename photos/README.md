@@ -30,8 +30,10 @@
 
 The XCOMP troubleshooting photos (the interface board annotated with the
 parts that matter, the scope on the gray-mark timer, MSRDT's screens) are
-with their write-up, in `disk/xcomp_troubleshooting/`:
-[disk/xcomp_troubleshooting.md](../disk/xcomp_troubleshooting.md).
+with their first write-up, in `disk/xcomp_troubleshooting/`:
+[disk/xcomp_troubleshooting.md](../disk/xcomp_troubleshooting.md). The
+later ones (both sides of the data board, probe points, the regulator
+ripple) are in [xcomp/images/](../xcomp/images/README.md).
 
 These are working photos; better archival shots to follow. The photos
 of directory listings from the hard disk are left out on purpose (the

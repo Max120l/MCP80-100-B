@@ -1,0 +1,223 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "0e69141b-7a2f-5b48-8ea9-8407a31d48c8")
+	(paper "A3")
+	(title_block
+		(title "XCOMP XS data board 001785-1")
+		(date "2026-12-06")
+		(rev "netlist 2026-12-06")
+		(company "reverse engineered, work in progress")
+	)
+	(lib_symbols)
+	(sheet
+		(at 20.32 60)
+		(size 60.96 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill (color 0 0 0 0))
+		(uuid "d7b6f845-e041-5552-a0b8-c9f7600c5b0c")
+		(property "Sheetname" "clock_enable"
+			(at 20.32 59.3 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "clock_enable.kicad_sch"
+			(at 20.32 73.3 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "xcomp_data_board"
+				(path "/0e69141b-7a2f-5b48-8ea9-8407a31d48c8" (page "2"))
+			)
+		)
+	)
+	(sheet
+		(at 20.32 85.4)
+		(size 60.96 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill (color 0 0 0 0))
+		(uuid "f7a8ac0f-36de-5ff3-bf8b-5722e1c0719c")
+		(property "Sheetname" "sequencer"
+			(at 20.32 84.7 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sequencer.kicad_sch"
+			(at 20.32 98.7 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "xcomp_data_board"
+				(path "/0e69141b-7a2f-5b48-8ea9-8407a31d48c8" (page "3"))
+			)
+		)
+	)
+	(sheet
+		(at 20.32 110.8)
+		(size 60.96 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill (color 0 0 0 0))
+		(uuid "2e80a6a6-f456-5a5a-aac1-1dfb25bfdba2")
+		(property "Sheetname" "chips_1"
+			(at 20.32 110.1 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "chips_1.kicad_sch"
+			(at 20.32 124.1 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "xcomp_data_board"
+				(path "/0e69141b-7a2f-5b48-8ea9-8407a31d48c8" (page "4"))
+			)
+		)
+	)
+	(sheet
+		(at 20.32 136.2)
+		(size 60.96 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill (color 0 0 0 0))
+		(uuid "ff15dc0b-f2d6-5103-8eb2-428142adaa5b")
+		(property "Sheetname" "chips_2"
+			(at 20.32 135.5 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "chips_2.kicad_sch"
+			(at 20.32 149.5 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "xcomp_data_board"
+				(path "/0e69141b-7a2f-5b48-8ea9-8407a31d48c8" (page "5"))
+			)
+		)
+	)
+	(text "sheet 2: Clock paths and register clock"
+		(exclude_from_sim no)
+		(at 23 64.5 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left top)
+		)
+		(uuid "b8d085d7-fed0-5b5c-941c-5e19a10aaaef")
+	)
+	(text "sheet 3: Function decoder, ENABLE gate, DONE"
+		(exclude_from_sim no)
+		(at 23 89.9 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left top)
+		)
+		(uuid "656c56af-6a27-5a01-b66b-79d1f994d06a")
+	)
+	(text "sheet 4: Remaining parts A1 to E5"
+		(exclude_from_sim no)
+		(at 23 115.3 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left top)
+		)
+		(uuid "53fc3daa-e57a-5ce0-98df-6e18a7b14b95")
+	)
+	(text "sheet 5: Remaining parts F1 to R8"
+		(exclude_from_sim no)
+		(at 23 140.7 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left top)
+		)
+		(uuid "06dfeda8-e8c7-555d-a5f7-85a29f9174bb")
+	)
+	(text "XCOMP ST/S hard disk controller: XS data board 001785-1"
+		(exclude_from_sim no)
+		(at 20 18 0)
+		(effects
+			(font (size 3 3) (bold yes))
+			(justify left top)
+		)
+		(uuid "6a58d713-7d99-5307-b91c-ccc623526647")
+	)
+	(text "Reverse-engineered schematic, work in progress. Netlist of 2026-12-06."
+		(exclude_from_sim no)
+		(at 20 26 0)
+		(effects
+			(font (size 2 2))
+			(justify left top)
+		)
+		(uuid "7ae5a3ac-3993-5eb0-80ca-d22a6d84b00b")
+	)
+	(text "No vendor schematic of this board's logic is known: the vendor drawing shows it as a box.\nEverything here was traced on one board with a continuity meter, an oscilloscope and photographs."
+		(exclude_from_sim no)
+		(at 20 33 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left top)
+		)
+		(uuid "616ac4b8-c6fb-54b4-a1bd-6022ee9329c6")
+	)
+	(text "Chip map (component side, S-100 fingers to the left, rows A-H from the top, columns 1-5):\n\n  A   7805        74LS00      74S64       74LS20      74LS74   \n  B   74S201      74LS161     74LS10      74LS32      74LS51   \n  C   7438        74LS161     TMS2147H    74LS04      74LS109  \n  D   74LS373     74LS161     74LS109     74LS04      74S64    \n  E   74LS244     74LS165     74LS175     74LS175     74LS155  \n  F   74S64       74LS86      74LS02      74S11       74LS109  \n  G   74LS244     74LS244     74LS132     74S64       74LS164  \n  H   74LS51      74LS164     74LS175     74LS138     74LS164  "
+		(exclude_from_sim no)
+		(at 110 60 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left top)
+		)
+		(uuid "649907a9-ffd1-57c6-96b1-c2fd6acccc2a")
+	)
+	(text "How to read the sheets\n\n  Reference designators are the board locations (F4 = row F, column 4).\n  P1 = S-100 edge connector, P2 = 26-pin ribbon header to the STS interface board.\n  CX., R. are discrete parts; the board prints no designators (names: images/data_board_resistors.jpg).\n  Net names ending in _N are active low.\n\n  A pin with nothing on it has NOT been traced. Nothing is guessed.\n  A pin with a cross was swept over the whole board with the meter: nothing is connected to it.\n  On sheets 2 and 3 a solid wire was beeped with a meter; a dashed wire was only followed on photographs.\n  On the generated sheets every traced pin carries a net label; how each pin is known\n  (meter, photo, vendor drawing, inferred) and when is recorded in ../netlist.yaml.\n\n  Pins: 677 in all. On a net: 452 by meter, 3 by photo only, 69 from the vendor drawing, 4 inferred.\n  Supply pins assumed from the package: 94. Not traced: 0.\n\n  The schematic is generated from ../netlist.yaml by ../gen_kicad.py: edit the netlist, not these files."
+		(exclude_from_sim no)
+		(at 110 110 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left top)
+		)
+		(uuid "81fcde95-4994-55a5-8887-b051cde231bd")
+	)
+	(sheet_instances
+		(path "/" (page "1"))
+	)
+	(embedded_fonts no)
+)

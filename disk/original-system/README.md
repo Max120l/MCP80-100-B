@@ -41,7 +41,8 @@ MAC assembler.
 
 What the formatter and the BIOS say about the track format, the sparing
 and the logical drives is in [../README.md](../README.md) and
-[../xcomp_troubleshooting.md](../xcomp_troubleshooting.md). Several
+[../../xcomp/format_and_programming.md](../../xcomp/format_and_programming.md)
+(with the microcode these programs load). Several
 programs here write to the disk (MSFMT, MSRDT, MSPUT): on this machine,
 only against the emulator, never the MiniScribe.
 

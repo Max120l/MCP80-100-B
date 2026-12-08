@@ -1,0 +1,6 @@
+__pycache__/
+kicad/*.kicad_prl
+kicad/fp-info-cache
+kicad/*-backups/
+kicad/_verify.net
+erc.txt
