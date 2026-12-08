@@ -13,13 +13,14 @@ tests pass.
 | `mcpmon.asm` | Source (z80asm syntax) |
 | `mcpmon_2716.bin` | ROM image, padded to 2048 bytes for a 2716 / One ROM |
 | `mcpmon_2732.bin` | Same image twice (4096 bytes), for a 2732 in the 2716 socket |
-| `mcpsim.py` | Simulator: Z80 + 8251s + hard disk controller model, T-state clock (`now()`, `ticks()`) |
+| `mcpsim.py` | Simulator: Z80 + 8251s + hard disk controller model, T-state clock (`now()`, `ticks()`); port 09h switches the ROM out, as the original boot loaders do |
 | `fd1793.py` | FD1793 + 8" single-density drive model with real timing (index, steps, DRQ, lost data); attach as `sim.fdc` |
 | `uart8251.py` | Port B 8251 on a timed serial line (overruns, transmit timing) with a scripted far end, such as an XMODEM sender playing the PC; attach as `sim.aux` |
 | `xmodem_peer.py` | Tera Term-like XMODEM sender and receiver for that far end (the receiver NAKs after 10 s of silence and cancels after 10 in a row) |
-| `xcomp.py` | XCOMP ST/S + MiniScribe 4020 with timing (seeks, rotation, header compare against any header layout, bad sectors, dropouts of READY/SELECT and reads that silently return zeros); counts any start of the write microcode; attach as `sim.hdc_model` |
+| `xcomp.py` | XCOMP ST/S + MiniScribe 4020 with timing (seeks, rotation, header compare against any header layout, bad sectors, dropouts of READY/SELECT and reads that silently return zeros); counts any start of the write microcode, and carries out the sector write and the seek verify the vendor's BIOS uses; attach as `sim.hdc_model` |
 | `vt52.py` | A real DEC VT52 screen (only its own escape codes, no wrap); collects anything a VT52 wouldn't do |
 | `test_mcpmon.py` | Test suite (`python3 test_mcpmon.py`, needs `pip install z80`) |
+| `test_msios.py` | The vendor's hard disk boot in the simulator: `L` loads XCOMP's `MSBOOT` and `MSIOS1` ([../../disk/original-system](../../disk/original-system/README.md)) from a synthetic disk, then the BIOS's read, write and seek are called directly (`python3 test_msios.py`) |
 
 ```
 mcpmon_2716.bin

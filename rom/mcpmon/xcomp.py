@@ -13,8 +13,20 @@ Timed against the CPU clock (now(), T-states):
     header equal to the 4 compare-buffer bytes at EAh-EDh, and completes
     when that sector has passed under the head (or after two turns with
     DONE + BUSY: not found, error 02 as the real controller reports it)
-  - a START of bank 1 (the write microcode) is never carried out; it is
-    counted in write_starts so tests can insist on zero
+  - every START of bank 1 (the write microcode) is counted in write_starts,
+    so tests of read-only tools can insist on zero. One at D3h with the
+    ROM's table B loaded is carried out as the vendor's BIOS uses it: the
+    sector whose header equals the 4 compare-buffer bytes at E6h-E9h gets
+    the data buffer (kept in `written`, listed in `writes`); any other
+    start of bank 1 does nothing and never completes
+  - a START of bank 0 at 08h is the seek verify: it checks the cylinder
+    alone, the 2 compare-buffer bytes at 1Bh-1Ch against the first two
+    header bytes on the track under the head. A mismatch ends with DONE +
+    COMPARE ERROR (05h); that value is assumed, the vendor's BIOS tests
+    the verify with the mask 0Ch
+  - a seek starts when the SEEK bit of the drive command is written with a
+    count loaded, and the count runs down to zero with it (the vendor's
+    BIOS writes the command 03h again for every seek, never 02h between)
 
 The sector header layout is a function header(c, h, s) -> 4 bytes, so
 tests can try layouts the imager doesn't know in advance.
@@ -49,6 +61,9 @@ ROM_TABLE_A = bytes([0x40, 0x41] + [0x40] * 3 + [0x6D] * 12 + [0x63] + [0x65] * 
                     [0x67] * 2 + [0x49] + [0x40] * 2 + [0x6D] * 12 + [0x63, 0xE7, 0x67] +
                     [0x0F] * 7 + [0x40, 0x41] + [0x40] * 3 + [0x6D] * 12 + [0x63] +
                     [0x65] * 2 + [0x60] * 2 + [0x67] * 2 + [0x0F])
+# the write microcode the ROM loads into bank 1 at D3h (it wraps to 02h)
+ROM_TABLE_B = bytes([0x40, 0x41] + [0x40] * 3 + [0x6D] * 12 + [0x63] + [0x65] * 4 +
+                    [0x67] * 2 + [0x49, 0x40] + [0x50] * 17 + [0x5B, 0xDD, 0x5D, 0x50, 0x0F])
 
 
 def layout_cchs(c, h, s):
@@ -112,6 +127,9 @@ class XComp:
         self.status = 0
         self.flag_clear = 0
         # what happened
+        self.written = {}                 # (c,h,s) -> the 256 bytes last written there
+        self.writes = []                  # (c, h, id bytes, found)
+        self.verifies = []                # (c, h, the 2 cylinder bytes, ok)
         self.write_starts = 0
         self.reads = []                   # (c, h, id bytes, found)
         self.seeks = 0
@@ -148,6 +166,7 @@ class XComp:
         return (self.dext >> 2) & 7
 
     def _start_seek(self, n):
+        self.count = 0                    # the down counters run to zero with the seek
         cur = self._pos()
         tgt = cur + n if self.dext & 2 else cur - n
         tgt += self.seek_errors.get(self.seeks, 0)
@@ -171,16 +190,76 @@ class XComp:
             return self.mem[2]
         return self.mem[self.mode & 1]
 
+    def _find(self, c, h, want):
+        """the sector of track (c, h) whose header is `want`, or None"""
+        if self._seeking() or h >= self.heads or c >= self.cyls or (c, h) in self.unformatted:
+            return None
+        for s in range(self.nsec):
+            hdr = self.id_errors.get((c, h, s)) or self.header(c, h, s)
+            if hdr == want and self.bad.get((c, h, s)) != "missing":
+                return s
+        if self.spare and self.header(c, h, 32) == want:
+            return 32
+        return None
+
+    def _passes(self, t, found):
+        """when sector `found` has passed under the head, for a start at t"""
+        start = (t // self.rev) * self.rev + self.phys.get(found, 31) * self.slot
+        while start < t + self.t_ms // 20:            # header must still be ahead
+            start += self.rev
+        return start + self.slot * 9 // 10
+
+    def _not_found(self, t):
+        nxt = (t // self.rev + 1) * self.rev
+        self.op = (nxt + self.rev, 0x03, t)   # DONE + BUSY: not found (02, as the real one)
+
+    def _start_write(self, t):
+        tab = bytes(self.mem[1][0xD3:]) + bytes(self.mem[1][:0x03])
+        if self.ptr != 0xD3 or tab != ROM_TABLE_B or not self.dext & 1 or not self.ready \
+                or self.gone(t):
+            self.op = None                    # nothing happens, DONE never comes
+            return
+        want = bytes(self.mem[4][0xE6:0xEA])
+        c, h = self._pos(), self.head()
+        found = self._find(c, h, want)
+        self.writes.append((c, h, want, found))
+        if found is None:
+            self._not_found(t)
+            return
+        self.written[(c, h, found)] = bytes(self.mem[2])
+        if self.bad.get((c, h, found)) == "crc":
+            del self.bad[(c, h, found)]       # a fresh data field with its own check
+        self.op = (self._passes(t, found), 0x01, t)
+
+    def _start_verify(self, t):
+        want = bytes(self.mem[4][0x1B:0x1D])
+        c, h = self._pos(), self.head()
+        if self.gone(t):
+            self.verifies.append((c, h, want, "dropout"))
+            self.op = (t + self.t_ms, 0x01, t)
+            return
+        if self._seeking() or h >= self.heads or c >= self.cyls or (c, h) in self.unformatted:
+            self.verifies.append((c, h, want, None))  # no header comes by
+            self._not_found(t)
+            return
+        ok = any((self.id_errors.get((c, h, s)) or self.header(c, h, s))[:2] == want
+                 for s in range(self.nsec) if self.bad.get((c, h, s)) != "missing")
+        self.verifies.append((c, h, want, ok))
+        self.op = (t + 2 * self.slot, 0x01 if ok else 0x05, t)
+
     def _start(self):
         t = self.now()
         self.status = 0
         if self.mode & 1:                 # bank 1: write microcode
             self.write_starts += 1
-            self.op = None
+            self._start_write(t)
             return
         tab = bytes(self.mem[0][0xD7:]) + bytes(self.mem[0][:0x21])
-        if self.ptr != 0xD7 or tab != ROM_TABLE_A or not self.dext & 1 or not self.ready:
+        if self.ptr not in (0xD7, 0x08) or tab != ROM_TABLE_A or not self.dext & 1 or not self.ready:
             self.op = (t + 10 ** 12, 0, t)   # never completes
+            return
+        if self.ptr == 0x08:
+            self._start_verify(t)
             return
         want = bytes(self.mem[4][0xEA:0xEE])
         c, h = self._pos(), self.head()
@@ -195,16 +274,7 @@ class XComp:
             self.reads.append((c, h, want, "drift"))   # speed off: nothing reads
             self.op = (t + 2 * self.rev, 0x01 | 0x08, t)
             return
-        found = None
-        if not self._seeking() and h < self.heads and c < self.cyls and (c, h) not in self.unformatted:
-            for s in range(self.nsec):
-                hdr = self.id_errors.get((c, h, s)) or self.header(c, h, s)
-                if hdr == want and self.bad.get((c, h, s)) != "missing":
-                    found = s
-                    break
-        if found is None and self.spare and not self._seeking() and h < self.heads \
-                and c < self.cyls and self.header(c, h, 32) == want:
-            found = 32
+        found = self._find(c, h, want)
         # the controller times sectors from the index: off speed, the error
         # builds up around the track and the last sectors miss their windows
         if found is not None and abs(self.factor(t) - 1) * self.phys.get(found, 32) > 0.25:
@@ -212,15 +282,14 @@ class XComp:
             found = None
         self.reads.append((c, h, want, found))
         if found is None:
-            nxt = (t // self.rev + 1) * self.rev
-            self.op = (nxt + self.rev, 0x03, t)   # DONE + BUSY: not found (02, as the real one)
+            self._not_found(t)
             return
-        start = (t // self.rev) * self.rev + self.phys.get(found, 31) * self.slot
-        while start < t + self.t_ms // 20:            # header must still be ahead
-            start += self.rev
-        end = start + self.slot * 9 // 10
+        end = self._passes(t, found)
         st = 0x01
-        self.mem[2][:] = self.data(c, h, found) if found < 32 else b"\xe5" * 256
+        if (c, h, found) in self.written:
+            self.mem[2][:] = self.written[(c, h, found)]
+        else:
+            self.mem[2][:] = self.data(c, h, found) if found < 32 else b"\xe5" * 256
         if self.bad.get((c, h, found)) == "crc":
             st |= 0x08
             self.mem[2][100] ^= 0x40          # the data as read, one bit wrong
@@ -270,7 +339,7 @@ class XComp:
     # ---- ports -----------------------------------------------------------------
     def out(self, port, val):
         if port == 0x60:
-            if val & 1 and not self.dcmd & 1 and self.count:
+            if val & 1 and self.count and not self._seeking():
                 self._start_seek(self.count)
             self.dcmd = val
         elif port == 0x61:

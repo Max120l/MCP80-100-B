@@ -2,7 +2,10 @@
 """Minimal MCP 80/100 simulator for testing ROM code.
 
 Z80 core: the `z80` Python package (kosarev). Models:
-  - ROM at F800h-FFFFh (read-only), RAM elsewhere
+  - ROM at F800h-FFFFh (read-only), RAM elsewhere. Port 09h bit 0 = 1
+    switches the ROM out and RAM in at those addresses, as the original
+    boot loaders do first ("disable CPU ROM slot", MCPBOOT.ASM): the 62K
+    BIOS lies over the ROM. Bit 0 = 0 bringing the ROM back is assumed
   - console 8251 at 02h/03h, transfer 8251 at 00h/01h (untimed, or a timed
     line with a scripted far end: uart8251.py attached as .aux)
   - hard disk controller at 60h-66h, behaving as the boot ROM expects (or
@@ -95,6 +98,9 @@ class MCP:
         self.m = z80.Z80Machine()
         self.mem = bytearray(0x10000)
         self.mem[0xF800:0x10000] = rom.ljust(2048, b"\xff")
+        self.rom = bytes(self.mem[0xF800:0x10000])
+        self.rom_out = False        # port 09h bit 0
+        self._under = bytearray(0x800)  # the RAM under the ROM while the ROM is in
         self.m.set_memory_block(0, bytes(self.mem))
         self.fault = fault          # (addr, mask): RAM bit stuck at 0
         self.con_in = collections.deque()
@@ -124,7 +130,7 @@ class MCP:
 
     # memory ------------------------------------------------------------
     def write(self, addr, val):
-        if addr >= 0xF800:
+        if addr >= 0xF800 and not self.rom_out:
             return                      # ROM
         if self.fault and addr == self.fault[0]:
             val &= ~self.fault[1] & 0xFF
@@ -174,6 +180,8 @@ class MCP:
             self.aux.out(port, val)
         elif port == 0x00:
             self.aux_out.append(val)
+        elif port == 0x09:
+            self._rom_switch(bool(val & 1))
         elif 0x60 <= port <= 0x66:
             if self.hdc_model is not None:
                 self.hdc_model.out(port, val)
@@ -181,6 +189,20 @@ class MCP:
                 self.hdc.out(port, val)
         elif self.fdc is not None and 0xF8 <= port <= 0xFB:
             self.fdc.out(port, val)
+
+    def _rom_switch(self, out):
+        if out == self.rom_out:
+            return
+        self.rom_out = out
+        if out:                         # RAM in: its own contents, writable
+            self.m.memory[0xF800:0x10000] = self._under
+            self.m.unmark_addrs(0xF800, 0x800, self.m.WRITE_MARK)
+        else:                           # ROM back in, the RAM keeps what it has
+            self._under[:] = self.m.memory[0xF800:0x10000]
+            self.m.memory[0xF800:0x10000] = self.rom
+            self.m.mark_addrs(0xF800, 0x800, self.m.WRITE_MARK)
+        if self.fault and self.fault[0] >= 0xF800:
+            self.m.mark_addrs(self.fault[0], 1, self.m.WRITE_MARK)
 
     # console transmitter timing (8251: holding register + shift register)
     def _tx_update(self):
