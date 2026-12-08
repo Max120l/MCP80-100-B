@@ -46,10 +46,23 @@ and the logical drives is in [../README.md](../README.md) and
 programs here write to the disk (MSFMT, MSRDT, MSPUT): on this machine,
 only against the emulator, never the MiniScribe.
 
-One damaged spot: `MSVER.ASM` has 256 bytes of the formatter's fill
-pattern (6D B3 ...) instead of text at offset 4A00h (line 990, inside the
-sector-table setup). That sector is that way on the disk: the image read
-it without error.
+`MSVER.ASM` is complete since 2026-12-07. The copy on B: has no usable
+data in two of its sectors, at offsets 4A00h (line 990, the sector-table
+setup) and 5E00h (line 1307, the messages), and until then this file had
+the formatter's fill pattern (6D B3 ...) in both places. The copy on A:
+had lost its directory entry to one of A:'s unreadable directory sectors,
+but a stray copy of that directory sector turned up elsewhere in the
+image, and the blocks it names hold the whole file. The two copies are
+identical outside those two sectors, and the text reads on across both.
+Assembled with the disk's own MAC (CP/M MACRO ASSEM 2.0), the file gives
+no errors and a HEX file identical, byte for byte, to the `MSVER.HEX` on
+the disk.
+
+On the same day `MCPBIOS.ASM`, `MSBED.ASM`, `MSRDT.ASM` and `MSVER.ASM`
+lost 1.3K to 3.2K of stale bytes that followed their ^Z padding: the
+extractor had assumed an extent mask of 1 where this disk uses 0 and
+rounded their last extent up to a whole block
+([tools/hdimage](../../tools/hdimage/README.md)).
 
 ## MCP's floppy software
 

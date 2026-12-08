@@ -9,15 +9,20 @@ their own folders). For each file it prints the size and how many of its
 256-byte sectors are "** BAD SECTOR" fillers in the image, so it is clear
 which files are complete and which are not (a filler is left in the file
 where the sector was), and whether a directory entry of the file is
-missing (lost with a bad directory sector: the file then lacks a 32K
-piece, and files whose every entry was in a bad sector don't appear at
-all). --list only prints. Nothing on the disk is
-interpreted beyond the directory; CP/M's date stamps, if any, are ignored.
+missing (lost with a bad directory sector: the file then lacks the piece
+that entry mapped, 16K on the MCP's disk, and files whose every entry was
+in a bad sector don't appear at all). A directory entry that is there
+twice, byte for byte (a directory sector holding a copy of its neighbour:
+a misread while imaging), is used once. --list only prints. Nothing on the
+disk is interpreted beyond the directory; CP/M's date stamps, if any, are
+ignored.
 
 Directory layout as on the MCP's MiniScribe: 32-byte entries, 16-bit
-block numbers (8 per entry), block size and extent mask worked out from
-the entries as hdlayout.py does. Entries with block numbers past the end
-of the disk are reported and skipped.
+block numbers (room for 8 per entry), block size and extent mask worked
+out from the entries. The MCP's hard disk BIOS (MSIOS1.ASM, the DPBs)
+uses 4K blocks with extent mask 0, not the usual 1: an entry maps one
+16K extent and uses only 4 of its 8 block numbers. Entries with block
+numbers past the end of the disk are reported and skipped.
 """
 import math, os, re, sys
 from collections import defaultdict
@@ -81,8 +86,17 @@ def find_drives(img):
 
 
 def block_size(entries):
+    """(block size, extent mask) that most entries agree with
+
+    For each block size the usual extent mask comes first and wins a tie
+    (a disk with no file past 16K can't tell them apart); the smaller
+    masks follow because a BIOS may use one, as the MCP's MSIOS does
+    (4K blocks, extent mask 0).
+    """
     best = None
-    for bls, exm in ((1024, 0), (2048, 0), (4096, 1), (8192, 3), (16384, 7)):
+    for bls, exm in ((1024, 0), (2048, 0), (4096, 1), (4096, 0),
+                     (8192, 3), (8192, 1), (8192, 0),
+                     (16384, 7), (16384, 3), (16384, 1), (16384, 0)):
         ok = 0
         for ent in entries:
             nb = sum(1 for i in range(8) if ent[16 + 2 * i] | (ent[17 + 2 * i] << 8))
@@ -123,8 +137,12 @@ def main(argv):
     print("drive %d: directory at track %d (C%d H%d), %d entries, %dK blocks, extent mask %d"
           % (which, a, a // HEADS, a % HEADS, len(ents), bls // 1024, exm))
     files = defaultdict(list)
+    doubled = 0
     for ent in ents:
         key = (ent[0], bytes(x & 0x7F for x in ent[1:12]))
+        if ent in files[key]:
+            doubled += 1                    # the same entry again: once is enough
+            continue
         files[key].append(ent)
     total = complete = 0
     for (user, _), fents in sorted(files.items(), key=lambda kv: (kv[0][0], kv[0][1])):
@@ -177,6 +195,8 @@ def main(argv):
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, name), "wb").write(data)
     print("%d file(s), %d complete" % (total, complete))
+    if doubled:
+        print("%d directory entry(ies) were there twice and used once" % doubled)
     return 0
 
 

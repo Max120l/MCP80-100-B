@@ -7,8 +7,8 @@ directories and their data are, and which bad sectors matter.
 CP/M 2.2 can't address more than 8 MB per drive, so a 16 MB MiniScribe is
 split into logical drives, each with its own directory at its start. This
 finds the directories (runs of tracks holding directory entries or E5h
-fill), and for each works out the block size from the entries, the
-allocated blocks, the highest cylinder with data, and how many of the
+fill), and for each works out the block size and extent mask from the
+entries, the allocated blocks, the highest cylinder with data, and how many of the
 image's "** BAD SECTOR" fillers fall in allocated blocks, in the
 directory, or in free space. File names are not printed.
 """
@@ -47,8 +47,17 @@ def entries_of(tracks_data):
 
 
 def block_size(entries):
+    """(entries that agree, block size, extent mask), the best fit
+
+    For each block size the usual extent mask comes first and wins a tie
+    (a disk with no file past 16K can't tell them apart); the smaller
+    masks follow because a BIOS may use one, as the MCP's MSIOS does
+    (4K blocks, extent mask 0: an entry maps 16K in 4 block numbers).
+    """
     best = None
-    for bls, exm in ((1024, 0), (2048, 0), (4096, 1), (8192, 3), (16384, 7)):
+    for bls, exm in ((1024, 0), (2048, 0), (4096, 1), (4096, 0),
+                     (8192, 3), (8192, 1), (8192, 0),
+                     (16384, 7), (16384, 3), (16384, 1), (16384, 0)):
         ok = 0
         for ent in entries:
             nb = sum(1 for i in range(8) if ent[16 + 2 * i] | (ent[17 + 2 * i] << 8))
@@ -123,6 +132,11 @@ def main(argv):
         end_track = (drives[n + 1][0] if n + 1 < len(drives) else ntracks)
         print("Logical drive %d: directory at tracks %d-%d (C%d H%d - C%d H%d), %d entries, %d used"
               % (n, a, b - 1, a // HEADS, a % HEADS, (b - 1) // HEADS, (b - 1) % HEADS, (b - a) * 256, len(ents)))
+        doubled = len(ents) - len(set(ents))
+        if doubled:
+            # a directory sector that holds its neighbour's content (a
+            # misread while imaging) shows as entries that are there twice
+            print("  %d of the used entries are a second copy of another entry" % doubled)
         print("  block size %dK (EXM %d, %d of %d entries agree), %d blocks allocated = %dK"
               % (bls // 1024, exm, ok, len(ents), len(alloc), len(alloc) * bls // 1024))
         print("  highest allocated block %d -> track %d (C%d H%d); next directory at track %d"

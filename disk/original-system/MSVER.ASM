@@ -987,7 +987,20 @@ STOP:	CPM	F@REQ		;GET CONSOLE STATUS
 
 
 
-;	---BUILDm³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³L	;BASE ADR OF SECT TBL
+;	---BUILD SECTOR ADDRESS TABLE---
+;
+;
+BST:	LXI	H,SECTBL	;SECTOR TABLE 
+	MVI	B,MAXSEC+2
+	MVI	A,-1		;A = SLOT EMPTY FLAG
+BST1:	MOV	M,A		;PRE-FILL TABLE
+	INX	H
+	DCR	B
+	JNZ	BST1
+;
+	LXI	D,0		;INIT TABLE INDEX
+	MVI	B,0		;B = REAL SECTOR ADR
+BST2:	LXI	H,SECTBL	;BASE ADR OF SECT TBL
 	DAD	D		;INDEX INTO TABLE
 	MOV	A,M		;A = TABLE ENTRY
 	INR	A		;TEST FOR EMPTY SLOT
@@ -1291,7 +1304,18 @@ MSG13:	DB	CR,LF,LF,BELL
 	DB	'* Error -- Starting Head > Ending Head'
 	DB	CR,LF,'$'
 ;
-MSG14:	DB	CR,LF,'Startm³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³m³
+MSG14:	DB	CR,LF,'Starting Cylinder? $'
+;
+MSG15:	DB	CR,LF,'Ending Cylinder? $'
+;
+MSG16:	DB	CR,LF,LF,BELL
+	DB	'* Error -- Starting Cylinder > Ending Cylinder'
+	DB	CR,LF,'$'
+;
+MSG17:	DB	CR,'Cyl=$'
+;
+MSG18:	DB	BELL,CR,LF,LF
+	DB	'* Seek Failed to Finish (Time-Out Error)'
 	DB	CR,LF,'$'
 ;
 MSG19:	DB	BELL,CR,LF,LF
@@ -1346,144 +1370,4 @@ LAST	EQU	$		;DEFINES END OF PROGRAM
 
 
 	END
-ARTING CYLINDER
-ENDCYL:	DW	MAXCYL		;ENDING CYLINDER
-TEMP:	DS	2		;TEMP STORAGE
-;
-RDBFR:	DS	10		;CONSOLE READ BUFFER
-
-
-LASTLF,'$'
-;
-MSG4:	DB	CR,LF,LF,LF
-	DB	'Formatting Finished - $'
-;
-MSG5:	DB	'No Errors Detected',CR,LF,'$'
-;
-MSG6:	DB	BELL,CR,LF,LF,'* Restore Failed  $'
-;
-MSG7:	DB	CR,LF,LF,'* Directory Initialized',CR,LF,'$'
-;
-MSG8:	DB	'Errors were Detected',CR,LF,LF,'$'
-;
-MSG9:	DB	' Total Errors $'
-;
-MSG10:	DB	' Sectors Spared$'
-;
-MSG11:	DB	' Multiple Sector Errors $'
-;
-MSG12:	DB	BELL,CR,LF,LF,'* Drive not ready',CR,LF,'$'
-;
-MSG13:	DB	'DST=$'
-;
-MSG14:	DB	'  CST=$'
-;
-MSG15:	DB	'  Cyl=$'
-;
-MSG16:	DB	'  Hd=$'
-;
-MSG17:	DB	'  Sect=$'
-;
-MSG18:	DB	BELL,CR,LF,LF,'* Format Aborted! $'
-;
-MSG19:	DB	' (Run RECLAIM)$'
-;
-MSG20:	DB	' Errors on Head $'
-;
-MSG21:	DB	'  Spared',CR,LF,'$'
-;
-MSG22:	DB	CR,LF,LF,'Strike any key to continue $'
-;
-MSG23:	DB	' (Within Acceptable Limits)$'
-;
-MSG24:	DB	BELL,CR,LF,LF,'* Can''t Write Gray Marks  CNT=$'
-;
-MSG25:	DB	CR,LF,'  (This is an UNRECOVERABLE Error !!!!!)',CR,LF,'$'
-;
-MSG26:	DB	' (Exceeds Acceptable Limits)$'
-;
-MSG27:	DB	CR,LF,'Starting Head? $'
-;
-MSG28:	DB	CR,LF,'Ending Head? $'
-;
-MSG29:	DB	CR,LF,LF,BELL
-	DB	'* Error -- Starting Head > Ending Head'
-	DB	CR,LF,'$'
-;
-MSG30:	DB	CR,LF,'Starting Cylinder? $'
-;
-MSG31:	DB	CR,LF,'Ending Cylinder? $'
-;
-MSG32:	DB	CR,LF,LF,BELL
-	DB	'* Error -- Starting Cylinder > Ending Cylinder'
-	DB	CR,LF,'$'
-;
-MSG33:	DB	CR,'Cyl=$'
-;
-MSG34:	DB	BELL,CR,LF,LF
-	DB	'* Seek Failed to Finish (Time-Out Error)'
-	DB	CR,LF,'$'
-;
-MSG35:	DB	BELL,CR,LF,LF
-	DB	'* Read/Write Failed to Finish (Time-Out Error)'
-	DB	CR,LF,'$'
-;
-MSG36:	DB	'  Multiple Sector Error',CR,LF,'$'
-;
-MSG37:	DB	CR,LF,LF,LF
-	DB	'Select one of the following options ---'
-	DB	CR,LF,LF
-	DB	'   1 = Initialize 1st Drive',CR,LF
-	DB	'   2 = Initialize 2nd Drive',CR,LF
-	DB	'   B = Initialize Both Drives',CR,LF
-	DB	'   M = Return to Main Menu',CR,LF,LF
-	DB	'Option? $'
-
-
-
-
-;	---STORAGE---
-;
-;
-CYL:	DS	2		;CYLINDER ADDRESS
-HEAD:	DS	1		;HEAD NUMBER
-SECADR:	DS	1		;SECTOR ADDRESS
-CSTAT:	DS	1		;CONTROLLER STATUS
-DSTAT:	DS	1		;DRIVE STATUS
-CHA:	DS	1		;COMPOSITE HEAD ADDRESS
-CCA:	DS	2		;CURRENT CYLINDER ADDRESS
-COUNT:	DS	1		;G.M. COUNT
-FCNT:	DS	1		;FORMAT RETRY COUNT
-GCNT:	DS	1		;G.M. RETRY COUNT
-RWCNT:	DS	1		;'WCD' LOOP COUNT
-ONES:	DB	-1,-1,-1,-1	;BAD SECTOR MARK OFF
-TBLADR:	DS	2		;SECTOR TABLE ADDRESS
-SECTBL:	DS	MAXSEC+3	;SECTOR ADDRESS TABLE
-DATA:	DS	2		;WORST CASE DATA PATTERN
-;
-;   ERROR COUNTS
-;
-RWEC:	DS	MAXSEC+1	;ERROR COUNTS BY SECTOR
-EBH:	DS	MAXHD*2		;ERROR COUNTS BY HEAD
-TOTAL:	DS	2		;TOTAL ERRORS DURING FORMATTING
-SPARED:	DS	2		;NUMBER OF SPARED SECTORS
-MULTI:	DS	2		;NUMBER OF MULTI SECTOR ERRORS
-ECSIZ	EQU	$-RWEC		;SIZE OF ERROR COUNTS
-;
-;   HEAD/CYLINDER LIMITS
-;
-BGNHED:	DB	0		;STARTING HEAD
-ENDHED:	DB	MAXHD		;ENDING HEAD
-BGNCYL:	DW	0		;STARTING CYLINDER
-ENDCYL:	DW	MAXCYL		;ENDING CYLINDER
-TEMP:	DS	2		;TEMP STORAGE FOR NEW LIMITS
-;
-RDBFR:	DS	10		;CONSOLE READ BUFFER
-
-
-LAST	EQU	$		;DEFINES END OF PROGRAM
-
-
-
-	END
-
+
